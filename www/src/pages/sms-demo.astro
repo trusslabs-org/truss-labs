@@ -1,0 +1,378 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="SMS Demo & Opt-In"
+	description="Request a live product demo and opt in to conversational SMS follow-up from Truss Labs Inc."
+>
+	<article class="pb-12 text-text leading-relaxed space-y-10">
+		<header class="space-y-4">
+			<h2 class="text-dim border-l-2 border-accent pl-4 font-bold tracking-tight">SMS Demo &amp; Opt-In</h2>
+			<p class="text-sm text-dim">
+				Request a live product demo and optionally opt in to conversational SMS follow-up from <strong class="text-text">Truss Labs Inc.</strong> (Brooklyn, NY). Standard opt-in and opt-out rules are detailed in our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+			</p>
+		</header>
+
+		<section aria-labelledby="optin-form-heading" class="bg-surface border border-border-dim rounded p-6 md:p-8 space-y-6">
+			<div class="space-y-2 border-b border-border-dim pb-4">
+				<h3 id="optin-form-heading" class="text-text text-sm font-bold">
+					Live Demo Request &amp; SMS Consent
+				</h3>
+				<p class="text-dim text-xs">
+					All fields marked <span class="text-accent">*</span> are required. Consent to receive SMS messages is unchecked by default and is never required as a condition of purchase.
+				</p>
+			</div>
+
+			<div
+				id="form-error-banner"
+				role="alert"
+				aria-live="polite"
+				hidden
+				class="rounded border border-[rgba(239,68,68,0.5)] bg-[rgba(239,68,68,0.1)] p-4 text-xs text-text"
+			></div>
+
+			<form id="sms-demo-form" novalidate class="space-y-6">
+				<div class="space-y-2">
+					<label for="full-name" class="block text-xs font-bold text-text">
+						Full Name <span class="text-accent" aria-hidden="true">*</span>
+					</label>
+					<input
+						id="full-name"
+						name="fullName"
+						type="text"
+						required
+						autocomplete="name"
+						placeholder="Jane Doe"
+						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
+					/>
+					<p id="error-full-name" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
+				<div class="space-y-2">
+					<label for="phone" class="block text-xs font-bold text-text">
+						US Mobile Phone Number <span class="text-accent" aria-hidden="true">*</span>
+					</label>
+					<input
+						id="phone"
+						name="phone"
+						type="tel"
+						required
+						autocomplete="tel"
+						inputmode="tel"
+						placeholder="(555) 234-5678"
+						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
+					/>
+					<p class="text-xs text-dim">Enter a valid 10-digit US number (or 11-digit starting with 1 / +1).</p>
+					<p id="error-phone" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
+				<div class="space-y-2">
+					<label for="email" class="block text-xs font-bold text-text">
+						Email Address <span class="text-accent" aria-hidden="true">*</span>
+					</label>
+					<input
+						id="email"
+						name="email"
+						type="email"
+						required
+						autocomplete="email"
+						placeholder="jane@example.com"
+						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
+					/>
+					<p id="error-email" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
+				<div class="space-y-2">
+					<label for="notes" class="block text-xs font-bold text-text">
+						Optional Notes
+					</label>
+					<textarea
+						id="notes"
+						name="notes"
+						rows="3"
+						placeholder="Share your inquiry context, preferred demo times, or questions."
+						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
+					></textarea>
+				</div>
+
+				<div class="rounded border border-border-dim bg-bg p-4 space-y-3">
+					<div class="flex items-start gap-3">
+						<input
+							id="sms-consent"
+							name="smsConsent"
+							type="checkbox"
+							required
+							class="mt-1 h-4 w-4 shrink-0 accent-[var(--sys-color-accent)]"
+						/>
+						<label for="sms-consent" class="text-xs leading-relaxed text-text cursor-pointer">
+							I agree to receive conversational SMS messages from Truss Labs Inc. for real estate inquiry follow-up, live product demos, and appointment scheduling. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.
+						</label>
+					</div>
+					<p class="pl-7 text-xs text-dim leading-relaxed">
+						By opting in, you acknowledge our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>. SMS consent is not required as a condition of purchase.
+					</p>
+					<p id="error-sms-consent" class="pl-7 text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
+				<div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+					<button
+						type="submit"
+						class="rounded bg-accent px-5 py-2.5 text-sm font-bold text-bg hover:opacity-90 cursor-pointer"
+					>
+						Request Demo &amp; Confirm SMS Opt-In
+					</button>
+					<span class="text-xs text-dim">
+						Static demo form — no data is sent over the network from this page.
+					</span>
+				</div>
+			</form>
+
+			<div
+				id="form-confirmation"
+				aria-live="polite"
+				hidden
+				class="space-y-6 rounded border border-[rgba(74,222,128,0.45)] bg-[rgba(74,222,128,0.06)] p-6"
+			>
+				<div class="space-y-2">
+					<p class="text-xs font-bold uppercase text-[var(--sys-color-status-ok)]">
+						Consent &amp; Request Ready
+					</p>
+					<h4 class="text-text text-base font-bold">
+						Thank you — your SMS opt-in preview is confirmed on this page.
+					</h4>
+					<p class="text-dim text-xs leading-relaxed">
+						Because this is a static page with no backend submission endpoint, nothing was transmitted over the network. To finalize scheduling a live product demo with Truss Labs Inc., email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a> with the details below (or use the pre-filled email button).
+					</p>
+				</div>
+
+				<dl class="grid gap-3 sm:grid-cols-2 border border-border-dim bg-bg rounded p-4 text-xs">
+					<div>
+						<dt class="text-dim">Full Name</dt>
+						<dd id="confirm-name" class="text-text font-bold mt-0.5"></dd>
+					</div>
+					<div>
+						<dt class="text-dim">US Mobile Phone</dt>
+						<dd id="confirm-phone" class="text-text font-bold mt-0.5"></dd>
+					</div>
+					<div>
+						<dt class="text-dim">Email</dt>
+						<dd id="confirm-email" class="text-text font-bold mt-0.5"></dd>
+					</div>
+					<div>
+						<dt class="text-dim">SMS Consent Recorded</dt>
+						<dd id="confirm-consent" class="text-text font-bold mt-0.5"></dd>
+					</div>
+					<div class="sm:col-span-2" id="confirm-notes-wrap" hidden>
+						<dt class="text-dim">Notes</dt>
+						<dd id="confirm-notes" class="text-text mt-0.5 whitespace-pre-wrap"></dd>
+					</div>
+				</dl>
+
+				<div class="flex flex-wrap items-center gap-4">
+					<a
+						id="confirm-mailto"
+						href="mailto:contact@trusslabs.org"
+						class="rounded bg-accent px-4 py-2 text-xs font-bold text-bg hover:no-underline hover:opacity-90"
+					>
+						Send via Email (contact@trusslabs.org)
+					</a>
+					<button
+						id="reset-demo-form"
+						type="button"
+						class="rounded border border-border-dim bg-bg px-4 py-2 text-xs font-bold text-text hover:border-accent cursor-pointer"
+					>
+						Submit another request
+					</button>
+				</div>
+			</div>
+		</section>
+
+		<section aria-labelledby="program-summary-heading" class="space-y-3 text-xs text-dim">
+			<h3 id="program-summary-heading" class="text-text text-sm font-bold border-l-2 border-accent pl-4">
+				SMS Program Summary
+			</h3>
+			<p>
+				Program: Truss Labs Inc. conversational SMS follow-up, live product demos, and appointment scheduling. Message frequency varies. Message and data rates may apply. Reply <strong>STOP</strong> to opt out, <strong>HELP</strong> for help, or contact <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>. Wireless carriers are not liable for delayed or undelivered messages.
+			</p>
+			<p>
+				No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Read full details in our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.
+			</p>
+		</section>
+	</article>
+
+	<script is:inline>
+		(function () {
+			const form = document.getElementById("sms-demo-form");
+			const banner = document.getElementById("form-error-banner");
+			const confirmation = document.getElementById("form-confirmation");
+			const resetBtn = document.getElementById("reset-demo-form");
+
+			const nameInput = document.getElementById("full-name");
+			const phoneInput = document.getElementById("phone");
+			const emailInput = document.getElementById("email");
+			const notesInput = document.getElementById("notes");
+			const consentInput = document.getElementById("sms-consent");
+
+			const nameErr = document.getElementById("error-full-name");
+			const phoneErr = document.getElementById("error-phone");
+			const emailErr = document.getElementById("error-email");
+			const consentErr = document.getElementById("error-sms-consent");
+
+			const confirmName = document.getElementById("confirm-name");
+			const confirmPhone = document.getElementById("confirm-phone");
+			const confirmEmail = document.getElementById("confirm-email");
+			const confirmConsent = document.getElementById("confirm-consent");
+			const confirmNotes = document.getElementById("confirm-notes");
+			const confirmNotesWrap = document.getElementById("confirm-notes-wrap");
+			const confirmMailto = document.getElementById("confirm-mailto");
+
+			if (
+				!form ||
+				!banner ||
+				!confirmation ||
+				!nameInput ||
+				!phoneInput ||
+				!emailInput ||
+				!notesInput ||
+				!consentInput
+			) {
+				return;
+			}
+
+			function clearErrors() {
+				banner.hidden = true;
+				banner.textContent = "";
+				[nameErr, phoneErr, emailErr, consentErr].forEach((el) => {
+					if (!el) return;
+					el.hidden = true;
+					el.textContent = "";
+				});
+				[nameInput, phoneInput, emailInput, consentInput].forEach((el) => {
+					el.removeAttribute("aria-invalid");
+				});
+			}
+
+			function setFieldError(input, errEl, message) {
+				input.setAttribute("aria-invalid", "true");
+				if (errEl) {
+					errEl.textContent = message;
+					errEl.hidden = false;
+				}
+			}
+
+			function normalizeUsPhone(raw) {
+				const digits = raw.replace(/\D/g, "");
+				if (digits.length === 10) {
+					return "+1 (" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6);
+				}
+				if (digits.length === 11 && digits.startsWith("1")) {
+					const local = digits.slice(1);
+					return "+1 (" + local.slice(0, 3) + ") " + local.slice(3, 6) + "-" + local.slice(6);
+				}
+				return null;
+			}
+
+			function isValidEmail(value) {
+				return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+			}
+
+			form.addEventListener("submit", function (event) {
+				event.preventDefault();
+				clearErrors();
+
+				const fullName = nameInput.value.trim();
+				const rawPhone = phoneInput.value.trim();
+				const formattedPhone = normalizeUsPhone(rawPhone);
+				const email = emailInput.value.trim();
+				const notes = notesInput.value.trim();
+				const consented = consentInput.checked;
+
+				const problems = [];
+				let firstInvalid = null;
+
+				if (!fullName) {
+					const msg = "Please enter your full name.";
+					setFieldError(nameInput, nameErr, msg);
+					problems.push(msg);
+					firstInvalid = firstInvalid || nameInput;
+				}
+
+				if (!formattedPhone) {
+					const msg = "Please enter a valid 10-digit US mobile phone number (or 11-digit starting with 1).";
+					setFieldError(phoneInput, phoneErr, msg);
+					problems.push(msg);
+					firstInvalid = firstInvalid || phoneInput;
+				}
+
+				if (!isValidEmail(email)) {
+					const msg = "Please enter a valid email address.";
+					setFieldError(emailInput, emailErr, msg);
+					problems.push(msg);
+					firstInvalid = firstInvalid || emailInput;
+				}
+
+				if (!consented) {
+					const msg = "Please check the SMS consent box to confirm explicit opt-in.";
+					setFieldError(consentInput, consentErr, msg);
+					problems.push(msg);
+					firstInvalid = firstInvalid || consentInput;
+				}
+
+				if (problems.length > 0) {
+					banner.textContent = "Please fix " + problems.length + " validation " + (problems.length === 1 ? "issue" : "issues") + " before continuing.";
+					banner.hidden = false;
+					if (firstInvalid) firstInvalid.focus();
+					return;
+				}
+
+				const timestamp = new Date().toISOString();
+				if (confirmName) confirmName.textContent = fullName;
+				if (confirmPhone) confirmPhone.textContent = formattedPhone;
+				if (confirmEmail) confirmEmail.textContent = email;
+				if (confirmConsent) confirmConsent.textContent = "Yes (" + timestamp + ")";
+				if (confirmNotes && confirmNotesWrap) {
+					if (notes) {
+						confirmNotes.textContent = notes;
+						confirmNotesWrap.hidden = false;
+					} else {
+						confirmNotes.textContent = "";
+						confirmNotesWrap.hidden = true;
+					}
+				}
+
+				if (confirmMailto) {
+					const subject = "Live Demo Request & SMS Opt-In — " + fullName;
+					const lines = [
+						"Full Name: " + fullName,
+						"US Mobile Phone: " + formattedPhone,
+						"Email: " + email,
+						"SMS Consent: Agreed (" + timestamp + ")",
+					];
+					if (notes) lines.push("Notes: " + notes);
+					confirmMailto.setAttribute(
+						"href",
+						"mailto:contact@trusslabs.org?subject=" +
+							encodeURIComponent(subject) +
+							"&body=" +
+							encodeURIComponent(lines.join("\n"))
+					);
+				}
+
+				form.hidden = true;
+				confirmation.hidden = false;
+			});
+
+			if (resetBtn) {
+				resetBtn.addEventListener("click", function () {
+					form.reset();
+					consentInput.checked = false;
+					clearErrors();
+					confirmation.hidden = true;
+					form.hidden = false;
+					nameInput.focus();
+				});
+			}
+		})();
+	</script>
+</Layout>
