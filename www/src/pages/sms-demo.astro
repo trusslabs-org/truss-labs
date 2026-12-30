@@ -132,7 +132,7 @@ import Layout from '../layouts/Layout.astro';
 				id="form-confirmation"
 				aria-live="polite"
 				hidden
-				class="space-y-6 rounded border border-[rgba(74,222,128,0.45)] bg-[rgba(74,222,128,0.06)] p-6"
+				class="scroll-mt-6 space-y-6 rounded border border-[rgba(74,222,128,0.45)] bg-[rgba(74,222,128,0.06)] p-6"
 			>
 				<div class="space-y-2">
 					<p class="text-xs font-bold uppercase text-[var(--sys-color-status-ok)]">
@@ -173,7 +173,7 @@ import Layout from '../layouts/Layout.astro';
 					<a
 						id="confirm-mailto"
 						href="mailto:contact@trusslabs.org"
-						class="rounded bg-accent px-4 py-2 text-xs font-bold text-bg hover:no-underline hover:opacity-90"
+						class="rounded bg-accent px-4 py-2 text-xs font-bold text-bg! hover:no-underline! hover:opacity-90"
 					>
 						Send via Email (contact@trusslabs.org)
 					</a>
@@ -361,6 +361,7 @@ import Layout from '../layouts/Layout.astro';
 
 				form.hidden = true;
 				confirmation.hidden = false;
+				confirmation.scrollIntoView?.({ behavior: "smooth", block: "start" });
 			});
 
 			if (resetBtn) {

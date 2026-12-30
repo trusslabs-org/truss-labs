@@ -142,7 +142,39 @@ describe('A2P 10DLC compliance pages (trusslabs.org)', () => {
 		assert.match(html, /href="\/privacy"[^>]*>\s*Privacy Policy\s*<\/a>/i);
 		assert.match(html, /href="\/terms"[^>]*>\s*Terms of Service\s*<\/a>/i);
 
-		// Ensure inline script does not pre-check consent or perform network requests
+		// Confirmation CTA must override Layout.astro's unlayered global `a` color rule
+		const mailtoTagMatch = html.match(/<a\b[^>]*id="confirm-mailto"[^>]*>/i);
+		assert.ok(mailtoTagMatch, 'Expected confirmation CTA #confirm-mailto');
+		assert.match(
+			mailtoTagMatch[0],
+			/\btext-bg!/,
+			'Confirmation CTA #confirm-mailto must use text-bg! to override unlayered global a color'
+		);
+		assert.match(
+			mailtoTagMatch[0],
+			/\bhover:no-underline!/,
+			'Confirmation CTA #confirm-mailto must use hover:no-underline!'
+		);
+		const cssChunks = (html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || []).slice();
+		for (const linkMatch of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/gi)) {
+			const href = linkMatch[1];
+			if (href.startsWith('/')) {
+				cssChunks.push(readDistPage(href.slice(1)));
+			}
+		}
+		const pageCss = cssChunks.join('\n');
+		assert.match(
+			pageCss,
+			/\.text-bg\\!\{[^}]*color:\s*var\(--color-bg\)\s*!important/,
+			'Expected Tailwind v4 .text-bg! utility with !important in built CSS'
+		);
+		assert.match(
+			pageCss,
+			/\.hover\\:no-underline\\!:hover\{[^}]*text-decoration-line:\s*none\s*!important/,
+			'Expected Tailwind v4 .hover:no-underline! utility with !important in built CSS'
+		);
+
+		// Ensure inline script does not pre-check consent, performs no network requests, and scrolls confirmation into view
 		const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
 		assert.ok(scripts.length > 0, 'Expected inline validation script on /sms-demo');
 		const scriptBody = scripts.join('\n');
@@ -152,6 +184,11 @@ describe('A2P 10DLC compliance pages (trusslabs.org)', () => {
 			/\.checked\s*=\s*true\b/i.test(scriptBody),
 			false,
 			'Script must never set consent checkbox to checked'
+		);
+		assert.match(
+			scriptBody,
+			/confirmation\.scrollIntoView\?\.\(\s*\{\s*behavior:\s*["']smooth["'],\s*block:\s*["']start["']\s*\}\s*\)|\.scrollIntoView\?\.\(/,
+			'Expected valid submit to scroll #form-confirmation into view'
 		);
 	});
 });
