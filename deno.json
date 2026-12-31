@@ -1,0 +1,8 @@
+{
+  "fmt": {
+    "useTabs": true,
+    "singleQuote": true,
+    "semiColons": true,
+    "lineWidth": 100
+  }
+}

@@ -24,6 +24,12 @@ www/.astro/
 .wrangler/
 **/.wrangler/
 
+# Local environment files and Cloudflare Pages dev secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
 # Python
 __pycache__/
 *.pyc

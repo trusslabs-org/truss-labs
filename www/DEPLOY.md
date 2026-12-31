@@ -25,7 +25,25 @@ npx wrangler pages deploy dist --project-name truss-labs
 
 That's it. Wrangler prints the preview URL (something like `https://<hash>.truss-labs.pages.dev`) and then the production alias if you're deploying to the production branch.
 
+Wrangler automatically detects and bundles Cloudflare Pages Functions in `www/functions/` (including `www/functions/api/sms-demo.js`, which serves `POST /api/sms-demo`). The Astro build output in `dist/` remains purely static.
+
 Production domain: <https://trusslabs.org>
+
+## Environment variables & secrets (`/api/sms-demo`)
+
+The `/api/sms-demo` endpoint forwards validated, explicitly consented SMS demo submissions to `speed-to-lead` with an HMAC-SHA256 signature (`x-lead-signature: sha256=<hex>`). Configure these server-side variables in Cloudflare Pages (**Pages → truss-labs → Settings → Environment variables**):
+
+- `SPEED_TO_LEAD_BASE_URL` — Base URL of the `speed-to-lead` service (e.g., `https://speed-to-lead.example.com`).
+- `SPEED_TO_LEAD_TENANT_ID` — Tenant ID configured in `speed-to-lead`.
+- `SPEED_TO_LEAD_WEBHOOK_SECRET` — Shared HMAC-SHA256 signing secret (**store as an encrypted Secret**, never plain text or `PUBLIC_*`).
+
+Set them for **both** Production and Preview environments if you want preview deploys to submit live leads.
+
+For local testing:
+
+- Copy `www/.env.example` to `www/.env` for `npm run dev` / `npm run preview` (Astro loads it via Vite middleware in `www/astro.config.mjs`).
+- Copy `www/.env.example` to `www/.dev.vars` if testing the Cloudflare Pages Function directly with `npx wrangler pages dev dist`.
+- Both `.env` and `.dev.vars` are gitignored — never commit real secrets.
 
 ## Canonical domains
 

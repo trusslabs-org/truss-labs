@@ -51,7 +51,7 @@ import Layout from '../layouts/Layout.astro';
 
 				<div class="space-y-2">
 					<label for="phone" class="block text-xs font-bold text-text">
-						US Mobile Phone Number <span class="text-accent" aria-hidden="true">*</span>
+						Mobile Phone Number <span class="text-accent" aria-hidden="true">*</span>
 					</label>
 					<input
 						id="phone"
@@ -63,7 +63,7 @@ import Layout from '../layouts/Layout.astro';
 						placeholder="(555) 234-5678"
 						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
 					/>
-					<p class="text-xs text-dim">Enter a valid 10-digit US number (or 11-digit starting with 1 / +1).</p>
+					<p class="text-xs text-dim">Enter a 10-digit US number, 11-digit number starting with 1, or international E.164 number (+...).</p>
 					<p id="error-phone" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
 				</div>
 
@@ -84,6 +84,21 @@ import Layout from '../layouts/Layout.astro';
 				</div>
 
 				<div class="space-y-2">
+					<label for="listing-address" class="block text-xs font-bold text-text">
+						Property Address (optional)
+					</label>
+					<input
+						id="listing-address"
+						name="listingAddress"
+						type="text"
+						autocomplete="street-address"
+						placeholder="123 Bedford Ave, Brooklyn, NY 11211"
+						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
+					/>
+					<p id="error-listing-address" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
+				<div class="space-y-2">
 					<label for="notes" class="block text-xs font-bold text-text">
 						Optional Notes
 					</label>
@@ -94,6 +109,7 @@ import Layout from '../layouts/Layout.astro';
 						placeholder="Share your inquiry context, preferred demo times, or questions."
 						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
 					></textarea>
+					<p id="error-notes" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
 				</div>
 
 				<div class="rounded border border-border-dim bg-bg p-4 space-y-3">
@@ -117,13 +133,14 @@ import Layout from '../layouts/Layout.astro';
 
 				<div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
 					<button
+						id="sms-submit-btn"
 						type="submit"
-						class="rounded bg-accent px-5 py-2.5 text-sm font-bold text-bg hover:opacity-90 cursor-pointer"
+						class="rounded bg-accent px-5 py-2.5 text-sm font-bold text-bg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
 					>
 						Request Demo &amp; Confirm SMS Opt-In
 					</button>
 					<span class="text-xs text-dim">
-						Static demo form — no data is sent over the network from this page.
+						We text you right away during business hours (9:00 AM–8:00 PM ET), or at 9:00 AM ET the next day outside those hours.
 					</span>
 				</div>
 			</form>
@@ -135,14 +152,14 @@ import Layout from '../layouts/Layout.astro';
 				class="scroll-mt-6 space-y-6 rounded border border-[rgba(74,222,128,0.45)] bg-[rgba(74,222,128,0.06)] p-6"
 			>
 				<div class="space-y-2">
-					<p class="text-xs font-bold uppercase text-[var(--sys-color-status-ok)]">
-						Consent &amp; Request Ready
+					<p id="confirm-eyebrow" class="text-xs font-bold uppercase text-[var(--sys-color-status-ok)]">
+						Live SMS Sent
 					</p>
-					<h4 class="text-text text-base font-bold">
-						Thank you — your SMS opt-in preview is confirmed on this page.
+					<h4 id="confirm-heading" class="text-text text-base font-bold">
+						Check your phone — we just texted you!
 					</h4>
-					<p class="text-dim text-xs leading-relaxed">
-						Because this is a static page with no backend submission endpoint, nothing was transmitted over the network. To finalize scheduling a live product demo with Truss Labs Inc., email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a> with the details below (or use the pre-filled email button).
+					<p id="confirm-body" class="text-dim text-xs leading-relaxed">
+						Your SMS demo request and explicit opt-in have been recorded. We send the opening text right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.
 					</p>
 				</div>
 
@@ -152,7 +169,7 @@ import Layout from '../layouts/Layout.astro';
 						<dd id="confirm-name" class="text-text font-bold mt-0.5"></dd>
 					</div>
 					<div>
-						<dt class="text-dim">US Mobile Phone</dt>
+						<dt class="text-dim">Mobile Phone</dt>
 						<dd id="confirm-phone" class="text-text font-bold mt-0.5"></dd>
 					</div>
 					<div>
@@ -162,6 +179,10 @@ import Layout from '../layouts/Layout.astro';
 					<div>
 						<dt class="text-dim">SMS Consent Recorded</dt>
 						<dd id="confirm-consent" class="text-text font-bold mt-0.5"></dd>
+					</div>
+					<div class="sm:col-span-2" id="confirm-address-wrap" hidden>
+						<dt class="text-dim">Property Address</dt>
+						<dd id="confirm-address" class="text-text mt-0.5"></dd>
 					</div>
 					<div class="sm:col-span-2" id="confirm-notes-wrap" hidden>
 						<dt class="text-dim">Notes</dt>
@@ -207,22 +228,31 @@ import Layout from '../layouts/Layout.astro';
 			const banner = document.getElementById("form-error-banner");
 			const confirmation = document.getElementById("form-confirmation");
 			const resetBtn = document.getElementById("reset-demo-form");
+			const submitBtn = document.getElementById("sms-submit-btn");
 
 			const nameInput = document.getElementById("full-name");
 			const phoneInput = document.getElementById("phone");
 			const emailInput = document.getElementById("email");
+			const addressInput = document.getElementById("listing-address");
 			const notesInput = document.getElementById("notes");
 			const consentInput = document.getElementById("sms-consent");
 
 			const nameErr = document.getElementById("error-full-name");
 			const phoneErr = document.getElementById("error-phone");
 			const emailErr = document.getElementById("error-email");
+			const addressErr = document.getElementById("error-listing-address");
+			const notesErr = document.getElementById("error-notes");
 			const consentErr = document.getElementById("error-sms-consent");
 
+			const confirmEyebrow = document.getElementById("confirm-eyebrow");
+			const confirmHeading = document.getElementById("confirm-heading");
+			const confirmBody = document.getElementById("confirm-body");
 			const confirmName = document.getElementById("confirm-name");
 			const confirmPhone = document.getElementById("confirm-phone");
 			const confirmEmail = document.getElementById("confirm-email");
 			const confirmConsent = document.getElementById("confirm-consent");
+			const confirmAddress = document.getElementById("confirm-address");
+			const confirmAddressWrap = document.getElementById("confirm-address-wrap");
 			const confirmNotes = document.getElementById("confirm-notes");
 			const confirmNotesWrap = document.getElementById("confirm-notes-wrap");
 			const confirmMailto = document.getElementById("confirm-mailto");
@@ -240,35 +270,53 @@ import Layout from '../layouts/Layout.astro';
 				return;
 			}
 
+			const defaultSubmitLabel = submitBtn ? submitBtn.textContent : "Request Demo & Confirm SMS Opt-In";
+
+			function generateIdempotencyKey() {
+				if (window.crypto && typeof window.crypto.randomUUID === "function") {
+					return window.crypto.randomUUID();
+				}
+				return "sms-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
+			}
+
+			let idempotencyKey = generateIdempotencyKey();
+
 			function clearErrors() {
 				banner.hidden = true;
 				banner.textContent = "";
-				[nameErr, phoneErr, emailErr, consentErr].forEach((el) => {
+				[nameErr, phoneErr, emailErr, addressErr, notesErr, consentErr].forEach((el) => {
 					if (!el) return;
 					el.hidden = true;
 					el.textContent = "";
 				});
-				[nameInput, phoneInput, emailInput, consentInput].forEach((el) => {
+				[nameInput, phoneInput, emailInput, addressInput, notesInput, consentInput].forEach((el) => {
+					if (!el) return;
 					el.removeAttribute("aria-invalid");
 				});
 			}
 
 			function setFieldError(input, errEl, message) {
-				input.setAttribute("aria-invalid", "true");
+				if (input) input.setAttribute("aria-invalid", "true");
 				if (errEl) {
 					errEl.textContent = message;
 					errEl.hidden = false;
 				}
 			}
 
-			function normalizeUsPhone(raw) {
-				const digits = raw.replace(/\D/g, "");
-				if (digits.length === 10) {
-					return "+1 (" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6);
+			function normalizePhoneToE164(raw) {
+				const trimmed = raw.trim();
+				if (!trimmed || !/^[+\d\s().-]+$/.test(trimmed) || trimmed.indexOf("+", 1) !== -1) {
+					return null;
 				}
-				if (digits.length === 11 && digits.startsWith("1")) {
-					const local = digits.slice(1);
-					return "+1 (" + local.slice(0, 3) + ") " + local.slice(3, 6) + "-" + local.slice(6);
+				const compact = trimmed.replace(/[\s().-]/g, "");
+				if (compact.startsWith("+")) {
+					return /^\+[1-9]\d{6,14}$/.test(compact) ? compact : null;
+				}
+				if (/^\d{10}$/.test(compact)) {
+					return "+1" + compact;
+				}
+				if (/^1\d{10}$/.test(compact)) {
+					return "+" + compact;
 				}
 				return null;
 			}
@@ -277,14 +325,49 @@ import Layout from '../layouts/Layout.astro';
 				return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 			}
 
-			form.addEventListener("submit", function (event) {
+			function setSubmitting(submitting) {
+				if (!submitBtn) return;
+				submitBtn.disabled = submitting;
+				submitBtn.setAttribute("aria-busy", submitting ? "true" : "false");
+				submitBtn.textContent = submitting ? "Sending…" : defaultSubmitLabel;
+			}
+
+			function applyServerFieldErrors(fieldErrors) {
+				if (!fieldErrors || typeof fieldErrors !== "object") return null;
+				const map = [
+					["fullName", nameInput, nameErr],
+					["phone", phoneInput, phoneErr],
+					["email", emailInput, emailErr],
+					["listingAddress", addressInput, addressErr],
+					["notes", notesInput, notesErr],
+					["smsConsent", consentInput, consentErr],
+				];
+				let firstInvalid = null;
+				for (const [key, input, errEl] of map) {
+					if (typeof fieldErrors[key] === "string" && fieldErrors[key]) {
+						setFieldError(input, errEl, fieldErrors[key]);
+						if (!firstInvalid && input) firstInvalid = input;
+					}
+				}
+				return firstInvalid;
+			}
+
+			form.addEventListener("input", function () {
+				idempotencyKey = generateIdempotencyKey();
+			});
+			form.addEventListener("change", function () {
+				idempotencyKey = generateIdempotencyKey();
+			});
+
+			form.addEventListener("submit", async function (event) {
 				event.preventDefault();
 				clearErrors();
 
 				const fullName = nameInput.value.trim();
 				const rawPhone = phoneInput.value.trim();
-				const formattedPhone = normalizeUsPhone(rawPhone);
+				const phoneE164 = normalizePhoneToE164(rawPhone);
 				const email = emailInput.value.trim();
+				const listingAddress = addressInput ? addressInput.value.trim() : "";
 				const notes = notesInput.value.trim();
 				const consented = consentInput.checked;
 
@@ -298,8 +381,8 @@ import Layout from '../layouts/Layout.astro';
 					firstInvalid = firstInvalid || nameInput;
 				}
 
-				if (!formattedPhone) {
-					const msg = "Please enter a valid 10-digit US mobile phone number (or 11-digit starting with 1).";
+				if (!phoneE164) {
+					const msg = "Please enter a valid 10-digit US mobile number, 11-digit number starting with 1, or international E.164 number (+...).";
 					setFieldError(phoneInput, phoneErr, msg);
 					problems.push(msg);
 					firstInvalid = firstInvalid || phoneInput;
@@ -326,11 +409,81 @@ import Layout from '../layouts/Layout.astro';
 					return;
 				}
 
-				const timestamp = new Date().toISOString();
+				setSubmitting(true);
+				let response;
+				let data = null;
+				try {
+					response = await fetch("/api/sms-demo", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify({
+							fullName,
+							phone: phoneE164,
+							email,
+							listingAddress,
+							notes,
+							smsConsent: consented === true,
+							idempotencyKey,
+							consentRef: window.location.origin + window.location.pathname + "#tcpa-sms-opt-in-v1",
+						}),
+					});
+					try {
+						data = await response.json();
+					} catch {
+						data = null;
+					}
+				} catch {
+					setSubmitting(false);
+					banner.textContent = "Unable to send your request right now. Please check your connection and try again, or email contact@trusslabs.org.";
+					banner.hidden = false;
+					return;
+				}
+
+				setSubmitting(false);
+
+				if (!response.ok || !data || data.ok !== true) {
+					const firstServerInvalid = applyServerFieldErrors(data && data.fieldErrors);
+					banner.textContent =
+						(data && typeof data.error === "string" && data.error) ||
+						"Unable to submit your SMS demo request right now. Please try again or email contact@trusslabs.org.";
+					banner.hidden = false;
+					if (firstServerInvalid) firstServerInvalid.focus();
+					return;
+				}
+
+				const timestamp = (typeof data.consentAt === "string" && data.consentAt) || new Date().toISOString();
+				const displayPhone = (typeof data.phoneE164 === "string" && data.phoneE164) || phoneE164;
+				const replayed = data.replayed === true;
+
+				if (confirmEyebrow) {
+					confirmEyebrow.textContent = replayed ? "Already Received" : "Live SMS Sent";
+				}
+				if (confirmHeading) {
+					confirmHeading.textContent = replayed
+						? "Your SMS demo request is already on its way."
+						: "Check your phone — we just texted you!";
+				}
+				if (confirmBody) {
+					confirmBody.innerHTML = replayed
+						? 'We already received this request, so we did not send a duplicate message. We send opening texts right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.'
+						: 'Your SMS demo request and explicit opt-in have been recorded. We send the opening text right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.';
+				}
+
 				if (confirmName) confirmName.textContent = fullName;
-				if (confirmPhone) confirmPhone.textContent = formattedPhone;
+				if (confirmPhone) confirmPhone.textContent = displayPhone;
 				if (confirmEmail) confirmEmail.textContent = email;
 				if (confirmConsent) confirmConsent.textContent = "Yes (" + timestamp + ")";
+				if (confirmAddress && confirmAddressWrap) {
+					if (listingAddress) {
+						confirmAddress.textContent = listingAddress;
+						confirmAddressWrap.hidden = false;
+					} else {
+						confirmAddress.textContent = "";
+						confirmAddressWrap.hidden = true;
+					}
+				}
 				if (confirmNotes && confirmNotesWrap) {
 					if (notes) {
 						confirmNotes.textContent = notes;
@@ -345,10 +498,11 @@ import Layout from '../layouts/Layout.astro';
 					const subject = "Live Demo Request & SMS Opt-In — " + fullName;
 					const lines = [
 						"Full Name: " + fullName,
-						"US Mobile Phone: " + formattedPhone,
+						"Mobile Phone: " + displayPhone,
 						"Email: " + email,
 						"SMS Consent: Agreed (" + timestamp + ")",
 					];
+					if (listingAddress) lines.push("Property Address: " + listingAddress);
 					if (notes) lines.push("Notes: " + notes);
 					confirmMailto.setAttribute(
 						"href",
@@ -368,6 +522,7 @@ import Layout from '../layouts/Layout.astro';
 				resetBtn.addEventListener("click", function () {
 					form.reset();
 					consentInput.checked = false;
+					idempotencyKey = generateIdempotencyKey();
 					clearErrors();
 					confirmation.hidden = true;
 					form.hidden = false;
