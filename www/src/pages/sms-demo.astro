@@ -1,5 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const turnstileSiteKey =
+	import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+	import.meta.env.TURNSTILE_SITE_KEY ||
+	process.env.PUBLIC_TURNSTILE_SITE_KEY ||
+	process.env.TURNSTILE_SITE_KEY ||
+	'';
 ---
 
 <Layout
@@ -164,6 +171,21 @@ import Layout from '../layouts/Layout.astro';
 					<p id="error-sms-consent" class="pl-7 text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
 				</div>
 
+				<div id="turnstile-container" class="space-y-2">
+					<div
+						id="turnstile-widget"
+						data-turnstile-widget
+						data-turnstile-site-key={turnstileSiteKey}
+						data-turnstile-theme="dark"
+					></div>
+					<p
+						id="turnstile-notice"
+						class="rounded border border-border-dim bg-bg px-3 py-2 text-xs text-dim leading-relaxed"
+						hidden
+					></p>
+					<p id="error-turnstile" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
+				</div>
+
 				<div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
 					<button
 						id="sms-submit-btn"
@@ -276,6 +298,9 @@ import Layout from '../layouts/Layout.astro';
 			const addressErr = document.getElementById("error-listing-address");
 			const notesErr = document.getElementById("error-notes");
 			const consentErr = document.getElementById("error-sms-consent");
+			const turnstileWidgetEl = document.getElementById("turnstile-widget");
+			const turnstileNoticeEl = document.getElementById("turnstile-notice");
+			const turnstileErrorEl = document.getElementById("error-turnstile");
 
 			const confirmEyebrow = document.getElementById("confirm-eyebrow");
 			const confirmHeading = document.getElementById("confirm-heading");
@@ -313,11 +338,109 @@ import Layout from '../layouts/Layout.astro';
 			}
 
 			let idempotencyKey = generateIdempotencyKey();
+			const turnstileSiteKey = (turnstileWidgetEl && turnstileWidgetEl.getAttribute("data-turnstile-site-key") || "").trim();
+			const turnstileTheme = (turnstileWidgetEl && turnstileWidgetEl.getAttribute("data-turnstile-theme")) === "light" ? "light" : "dark";
+			const isLocalHost = ["localhost", "127.0.0.1", "[::1]", "::1"].includes((window.location.hostname || "").toLowerCase());
+			let turnstileToken = "";
+			let turnstileWidgetId = null;
+			let turnstileLoadFailed = false;
+
+			function setTurnstileNotice(message) {
+				if (!turnstileNoticeEl) return;
+				if (message) {
+					turnstileNoticeEl.textContent = message;
+					turnstileNoticeEl.hidden = false;
+				} else {
+					turnstileNoticeEl.textContent = "";
+					turnstileNoticeEl.hidden = true;
+				}
+			}
+
+			function setTurnstileError(message) {
+				if (!turnstileErrorEl) return;
+				if (message) {
+					turnstileErrorEl.textContent = message;
+					turnstileErrorEl.hidden = false;
+				} else {
+					turnstileErrorEl.textContent = "";
+					turnstileErrorEl.hidden = true;
+				}
+			}
+
+			function renderTurnstileWidget() {
+				if (!turnstileWidgetEl || turnstileWidgetId !== null || !window.turnstile || typeof window.turnstile.render !== "function") {
+					return;
+				}
+				try {
+					turnstileWidgetId = window.turnstile.render(turnstileWidgetEl, {
+						sitekey: turnstileSiteKey,
+						theme: turnstileTheme,
+						appearance: "interaction-only",
+						callback: function (token) {
+							turnstileToken = typeof token === "string" ? token : "";
+							if (turnstileToken) setTurnstileError("");
+						},
+						"expired-callback": function () {
+							turnstileToken = "";
+							setTurnstileError("Security check expired. Please complete it again.");
+						},
+						"error-callback": function () {
+							turnstileToken = "";
+							setTurnstileError("Security check could not be completed. Please try again.");
+						},
+					});
+				} catch {
+					turnstileLoadFailed = true;
+					setTurnstileError("Unable to initialize the security check. Please reload and try again.");
+				}
+			}
+
+			function resetTurnstileWidget() {
+				turnstileToken = "";
+				if (turnstileWidgetId !== null && window.turnstile && typeof window.turnstile.reset === "function") {
+					try {
+						window.turnstile.reset(turnstileWidgetId);
+					} catch {
+						// Ignore reset failures after DOM teardown.
+					}
+				}
+			}
+
+			if (!turnstileSiteKey) {
+				if (isLocalHost) {
+					setTurnstileNotice("Local dev mode: security verification widget is inactive because TURNSTILE_SITE_KEY is not set.");
+				} else {
+					setTurnstileError("Security verification is not configured on this site right now. Please email contact@trusslabs.org.");
+				}
+			} else if (window.turnstile && typeof window.turnstile.render === "function") {
+				renderTurnstileWidget();
+			} else {
+				const existingScript = document.querySelector("script[data-turnstile-api-script]");
+				if (existingScript) {
+					existingScript.addEventListener("load", renderTurnstileWidget, { once: true });
+					existingScript.addEventListener("error", function () {
+						turnstileLoadFailed = true;
+						setTurnstileError("Unable to load the security check. Please check your connection or ad blocker and reload.");
+					}, { once: true });
+				} else {
+					const script = document.createElement("script");
+					script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+					script.async = true;
+					script.defer = true;
+					script.setAttribute("data-turnstile-api-script", "true");
+					script.addEventListener("load", renderTurnstileWidget, { once: true });
+					script.addEventListener("error", function () {
+						turnstileLoadFailed = true;
+						setTurnstileError("Unable to load the security check. Please check your connection or ad blocker and reload.");
+					}, { once: true });
+					document.head.appendChild(script);
+				}
+			}
 
 			function clearErrors() {
 				banner.hidden = true;
 				banner.textContent = "";
-				[nameErr, phoneErr, emailErr, addressErr, notesErr, consentErr].forEach((el) => {
+				[nameErr, phoneErr, emailErr, addressErr, notesErr, consentErr, turnstileErrorEl].forEach((el) => {
 					if (!el) return;
 					el.hidden = true;
 					el.textContent = "";
@@ -382,6 +505,9 @@ import Layout from '../layouts/Layout.astro';
 						if (!firstInvalid && input) firstInvalid = input;
 					}
 				}
+				if (typeof fieldErrors.turnstileToken === "string" && fieldErrors.turnstileToken) {
+					setTurnstileError(fieldErrors.turnstileToken);
+				}
 				return firstInvalid;
 			}
 
@@ -435,6 +561,20 @@ import Layout from '../layouts/Layout.astro';
 					firstInvalid = firstInvalid || consentInput;
 				}
 
+				if (!turnstileSiteKey && !isLocalHost) {
+					const msg = "Security verification is not configured on this site right now. Please email contact@trusslabs.org.";
+					setTurnstileError(msg);
+					problems.push(msg);
+				} else if (turnstileSiteKey && turnstileLoadFailed) {
+					const msg = "Unable to load the security check. Please check your connection or ad blocker and reload.";
+					setTurnstileError(msg);
+					problems.push(msg);
+				} else if (turnstileSiteKey && !turnstileToken) {
+					const msg = "Please complete the security check before submitting.";
+					setTurnstileError(msg);
+					problems.push(msg);
+				}
+
 				if (problems.length > 0) {
 					banner.textContent = "Please fix " + problems.length + " validation " + (problems.length === 1 ? "issue" : "issues") + " before continuing.";
 					banner.hidden = false;
@@ -442,6 +582,7 @@ import Layout from '../layouts/Layout.astro';
 					return;
 				}
 
+				const submittedTurnstileToken = turnstileToken;
 				setSubmitting(true);
 				let response;
 				let data = null;
@@ -459,6 +600,7 @@ import Layout from '../layouts/Layout.astro';
 							notes,
 							smsConsent: consented === true,
 							idempotencyKey,
+							turnstileToken: submittedTurnstileToken,
 							consentRef: window.location.origin + window.location.pathname + "#tcpa-sms-opt-in-v1",
 						}),
 					});
@@ -469,12 +611,14 @@ import Layout from '../layouts/Layout.astro';
 					}
 				} catch {
 					setSubmitting(false);
+					resetTurnstileWidget();
 					banner.textContent = "Unable to send your request right now. Please check your connection and try again, or email contact@trusslabs.org.";
 					banner.hidden = false;
 					return;
 				}
 
 				setSubmitting(false);
+				resetTurnstileWidget();
 
 				if (!response.ok || !data || data.ok !== true) {
 					const firstServerInvalid = applyServerFieldErrors(data && data.fieldErrors);
@@ -557,6 +701,7 @@ import Layout from '../layouts/Layout.astro';
 					form.reset();
 					consentInput.checked = false;
 					idempotencyKey = generateIdempotencyKey();
+					resetTurnstileWidget();
 					clearErrors();
 					confirmation.hidden = true;
 					form.hidden = false;

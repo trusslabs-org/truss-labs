@@ -6,6 +6,7 @@
  */
 
 import { getQuietHoursStatus } from './quiet-hours.mjs';
+import { initTurnstileWidget } from './turnstile-client.mjs';
 
 const QUIET_HOURS_REFRESH_MS = 60_000;
 const DEFAULT_OPEN_BUTTON_LABEL = 'Start Live SMS Demo';
@@ -85,6 +86,9 @@ export function initSpeedToLeadPage(options = {}) {
 	const addressErr = doc.getElementById('error-listing-address');
 	const notesErr = doc.getElementById('error-notes');
 	const consentErr = doc.getElementById('error-sms-consent');
+	const turnstileWidgetEl = doc.getElementById('turnstile-widget');
+	const turnstileNoticeEl = doc.getElementById('turnstile-notice');
+	const turnstileErrorEl = doc.getElementById('error-turnstile');
 
 	const confirmEyebrow = doc.getElementById('confirm-eyebrow');
 	const confirmHeading = doc.getElementById('confirm-heading');
@@ -115,6 +119,14 @@ export function initSpeedToLeadPage(options = {}) {
 	let isSubmitting = false;
 	let currentStatus = getQuietHoursStatus(now());
 	let idempotencyKey = generateIdempotencyKey(win);
+	const turnstile = initTurnstileWidget({
+		widgetEl: turnstileWidgetEl,
+		noticeEl: turnstileNoticeEl,
+		errorEl: turnstileErrorEl,
+		theme: turnstileWidgetEl?.getAttribute('data-turnstile-theme') === 'dark' ? 'dark' : 'light',
+		doc,
+		win,
+	});
 
 	function getActiveSubmitLabel(status) {
 		return status.isBusinessHours ? DEFAULT_OPEN_BUTTON_LABEL : DEFAULT_QUIET_BUTTON_LABEL;
@@ -162,6 +174,7 @@ export function initSpeedToLeadPage(options = {}) {
 			el.hidden = true;
 			el.textContent = '';
 		});
+		turnstile.clearError();
 		[nameInput, phoneInput, emailInput, addressInput, notesInput, consentInput].forEach((el) => {
 			if (!el) return;
 			el.removeAttribute('aria-invalid');
@@ -225,6 +238,9 @@ export function initSpeedToLeadPage(options = {}) {
 				setFieldError(input, errEl, fieldErrors[key]);
 				if (!firstInvalid && input) firstInvalid = input;
 			}
+		}
+		if (typeof fieldErrors.turnstileToken === 'string' && fieldErrors.turnstileToken) {
+			turnstile.setError(fieldErrors.turnstileToken);
 		}
 		return firstInvalid;
 	}
@@ -296,6 +312,11 @@ export function initSpeedToLeadPage(options = {}) {
 			firstInvalid = firstInvalid || consentInput;
 		}
 
+		const turnstileCheck = turnstile.validateBeforeSubmit();
+		if (!turnstileCheck.ok) {
+			problems.push(turnstileCheck.error);
+		}
+
 		if (problems.length > 0) {
 			banner.textContent = 'Please fix ' +
 				problems.length +
@@ -324,6 +345,7 @@ export function initSpeedToLeadPage(options = {}) {
 					notes,
 					smsConsent: consented === true,
 					idempotencyKey,
+					turnstileToken: turnstileCheck.token,
 					consentRef: win.location.origin + win.location.pathname + '#tcpa-sms-opt-in-v1',
 				}),
 			});
@@ -334,6 +356,7 @@ export function initSpeedToLeadPage(options = {}) {
 			}
 		} catch {
 			setSubmitting(false);
+			turnstile.reset();
 			banner.textContent =
 				'Unable to send your request right now. Please check your connection and try again, or email contact@trusslabs.org.';
 			banner.hidden = false;
@@ -341,6 +364,7 @@ export function initSpeedToLeadPage(options = {}) {
 		}
 
 		setSubmitting(false);
+		turnstile.reset();
 
 		if (!response.ok || !data || data.ok !== true) {
 			const firstServerInvalid = applyServerFieldErrors(data && data.fieldErrors);
@@ -447,6 +471,7 @@ export function initSpeedToLeadPage(options = {}) {
 			form.reset();
 			consentInput.checked = false;
 			idempotencyKey = generateIdempotencyKey(win);
+			turnstile.reset();
 			clearErrors();
 			if (optionalDetails) optionalDetails.open = false;
 			renderQuietHours();

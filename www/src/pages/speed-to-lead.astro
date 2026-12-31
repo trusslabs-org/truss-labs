@@ -1,6 +1,13 @@
 ---
 import SpeedToLeadLayout from '../layouts/SpeedToLeadLayout.astro';
 
+const turnstileSiteKey =
+	import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+	import.meta.env.TURNSTILE_SITE_KEY ||
+	process.env.PUBLIC_TURNSTILE_SITE_KEY ||
+	process.env.TURNSTILE_SITE_KEY ||
+	'';
+
 const brokerageMailto =
 	'mailto:contact@trusslabs.org?subject=' +
 	encodeURIComponent('Brokerage Walkthrough: Truss Labs Speed-to-Lead AI') +
@@ -440,6 +447,21 @@ const brokerageMailto =
 							</a>. SMS consent is not required as a condition of purchase.
 						</p>
 						<p id="error-sms-consent" class="stl-error-text pl-9 text-xs font-semibold" aria-live="polite" hidden></p>
+					</div>
+
+					<div id="turnstile-container" class="space-y-2">
+						<div
+							id="turnstile-widget"
+							data-turnstile-widget
+							data-turnstile-site-key={turnstileSiteKey}
+							data-turnstile-theme="light"
+						></div>
+						<p
+							id="turnstile-notice"
+							class="stl-turnstile-notice px-3.5 py-2.5 text-xs leading-relaxed"
+							hidden
+						></p>
+						<p id="error-turnstile" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 					</div>
 
 					<!-- Dynamic TCPA Quiet-Hours Notice directly above submit button -->

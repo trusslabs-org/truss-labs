@@ -9,6 +9,19 @@
  * Workers (without `nodejs_compat`) and Node.js.
  */
 
+import {
+	checkRateLimits,
+	DEFAULT_IP_RATE_LIMIT,
+	DEFAULT_PHONE_RATE_LIMIT,
+	extractClientIp,
+	extractTurnstileToken,
+	readTurnstileConfig,
+	recordRateLimitHits,
+	resolveRateLimitStore,
+	TURNSTILE_VERIFY_URL,
+	verifyTurnstileToken,
+} from './sms-demo-protection.mjs';
+
 export const DEFAULT_CONSENT_REF = 'https://trusslabs.org/sms-demo#tcpa-sms-opt-in-v1';
 export const CONSENT_SOURCE = 'trusslabs_sms_form';
 export const DEFAULT_TIMEOUT_MS = 10_000;
@@ -363,6 +376,14 @@ function jsonResponse(body, status, extraHeaders = {}) {
  *   now?: () => Date;
  *   uuid?: () => string;
  *   timeoutMs?: number;
+ *   clientIp?: string;
+ *   rateLimitStore?: {
+ *     get: (key: string) => Promise<string | null>;
+ *     put: (key: string, value: string, ttlSeconds: number) => Promise<void>;
+ *   };
+ *   turnstileVerifyUrl?: string;
+ *   phoneRateLimit?: { maxRequests: number; windowMs: number };
+ *   ipRateLimit?: { maxRequests: number; windowMs: number };
  * }} [options]
  * @returns {Promise<Response>}
  */
@@ -372,6 +393,11 @@ export async function handleSmsDemoRequest(request, env, options = {}) {
 		now = () => new Date(),
 		uuid = () => globalThis.crypto.randomUUID(),
 		timeoutMs = DEFAULT_TIMEOUT_MS,
+		clientIp: fallbackClientIp = '',
+		rateLimitStore,
+		turnstileVerifyUrl = TURNSTILE_VERIFY_URL,
+		phoneRateLimit = DEFAULT_PHONE_RATE_LIMIT,
+		ipRateLimit = DEFAULT_IP_RATE_LIMIT,
 	} = options;
 
 	if (request.method !== 'POST') {
@@ -404,7 +430,8 @@ export async function handleSmsDemoRequest(request, env, options = {}) {
 	}
 
 	const configResult = readSpeedToLeadConfig(env);
-	if (!configResult.ok) {
+	const turnstileConfigResult = readTurnstileConfig(env);
+	if (!configResult.ok || !turnstileConfigResult.ok) {
 		return jsonResponse(
 			{
 				ok: false,
@@ -414,8 +441,78 @@ export async function handleSmsDemoRequest(request, env, options = {}) {
 		);
 	}
 
+	const tokenResult = extractTurnstileToken(rawInput);
+	if (!tokenResult.ok) {
+		return jsonResponse(
+			{
+				ok: false,
+				error: tokenResult.error,
+				fieldErrors: {
+					turnstileToken: tokenResult.error,
+				},
+			},
+			400,
+		);
+	}
+
+	const clientIp = extractClientIp(request, fallbackClientIp);
+	const turnstileResult = await verifyTurnstileToken({
+		token: tokenResult.token,
+		secretKey: turnstileConfigResult.config.secretKey,
+		remoteIp: clientIp,
+		expectedHostname: turnstileConfigResult.config.expectedHostname,
+		verifyUrl: turnstileVerifyUrl,
+		fetchImpl,
+		timeoutMs,
+	});
+	if (!turnstileResult.ok) {
+		return jsonResponse(
+			{
+				ok: false,
+				error: turnstileResult.error,
+			},
+			turnstileResult.status,
+		);
+	}
+
+	const store = resolveRateLimitStore(env, rateLimitStore);
+	const nowDate = now();
+	const nowMs = nowDate.getTime();
+	const rateCheck = await checkRateLimits({
+		phoneE164: validation.data.phoneE164,
+		clientIp,
+		store,
+		nowMs,
+		phoneLimit: phoneRateLimit,
+		ipLimit: ipRateLimit,
+	});
+	if (!rateCheck.allowed) {
+		return jsonResponse(
+			{
+				ok: false,
+				error: rateCheck.error,
+			},
+			429,
+			{ 'Retry-After': String(rateCheck.retryAfterSeconds) },
+		);
+	}
+
+	await recordRateLimitHits({
+		phoneKey: rateCheck.phoneKey,
+		ipKey: rateCheck.ipKey,
+		phoneTimestamps: rateCheck.phoneTimestamps,
+		ipTimestamps: rateCheck.ipTimestamps,
+		store,
+		nowMs,
+		phoneLimit: phoneRateLimit,
+		ipLimit: ipRateLimit,
+	});
+
 	const { config } = configResult;
-	const payload = buildSpeedToLeadPayload(validation.data, { now, uuid });
+	const payload = buildSpeedToLeadPayload(validation.data, {
+		now: () => nowDate,
+		uuid,
+	});
 	const rawBody = JSON.stringify(payload);
 	const sig = await computeLeadSignature(rawBody, config.webhookSecret);
 	const webhookUrl = `${config.baseUrl}/webhooks/leads/${encodeURIComponent(config.tenantId)}`;

@@ -7,6 +7,29 @@ const MAX_BODY_BYTES = 16 * 1024;
 const WWW_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
+ * Allow local integration tests to point Turnstile verification at a loopback
+ * mock HTTP server. Never enabled in `www/functions/api/sms-demo.js`.
+ *
+ * @param {unknown} raw
+ * @returns {string | undefined}
+ */
+function resolveLoopbackVerifyUrl(raw) {
+	if (typeof raw !== 'string' || !raw.trim()) return undefined;
+	try {
+		const parsed = new URL(raw.trim());
+		if (
+			parsed.protocol === 'http:' &&
+			(parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+		) {
+			return parsed.toString();
+		}
+	} catch {
+		return undefined;
+	}
+	return undefined;
+}
+
+/**
  * @param {import('node:http').IncomingMessage} req
  * @returns {Promise<Buffer>}
  */
@@ -79,9 +102,16 @@ export function createSmsDemoMiddleware({
 				init.body = await readRequestBody(req);
 			}
 
+			const turnstileVerifyUrl = resolveLoopbackVerifyUrl(
+				env.SMS_DEMO_TEST_TURNSTILE_VERIFY_URL,
+			);
 			const webRes = await handleSmsDemoRequest(
 				new Request(fullUrl, init),
 				env,
+				{
+					clientIp: req.socket?.remoteAddress || '',
+					...(turnstileVerifyUrl ? { turnstileVerifyUrl } : {}),
+				},
 			);
 			res.statusCode = webRes.status;
 			webRes.headers.forEach((value, key) => {

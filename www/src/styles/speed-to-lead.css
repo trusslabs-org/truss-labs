@@ -351,6 +351,13 @@
 	border-radius: var(--stl-radius-control);
 }
 
+.stl-turnstile-notice {
+	background-color: var(--stl-surface-subtle);
+	border: 1px solid var(--stl-rule-strong);
+	border-radius: var(--stl-radius-control);
+	color: var(--stl-ink-secondary);
+}
+
 .stl-checkbox {
 	width: 1.25rem;
 	height: 1.25rem;
@@ -504,6 +511,7 @@
 	.stl-input,
 	.stl-details,
 	.stl-consent-box,
+	.stl-turnstile-notice,
 	.stl-quiet-banner,
 	.stl-quiet-badge,
 	.stl-error-banner,

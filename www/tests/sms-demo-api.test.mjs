@@ -15,12 +15,17 @@ import {
 	readSpeedToLeadConfig,
 	validateSmsDemoSubmission,
 } from '../src/lib/sms-lead.mjs';
+import {
+	createMemoryRateLimitStore,
+	TURNSTILE_VERIFY_URL,
+} from '../src/lib/sms-demo-protection.mjs';
 import { onRequest, onRequestPost } from '../functions/api/sms-demo.js';
 
 const TEST_ENV = {
 	SPEED_TO_LEAD_BASE_URL: 'https://leads.example.test///',
 	SPEED_TO_LEAD_TENANT_ID: 'tenant truss/01',
 	SPEED_TO_LEAD_WEBHOOK_SECRET: 'super-secret-hmac-key-987654321',
+	TURNSTILE_SECRET_KEY: 'super-secret-turnstile-key-123456',
 };
 
 const VALID_SUBMISSION = {
@@ -31,8 +36,22 @@ const VALID_SUBMISSION = {
 	notes: 'Looking for a live walkthrough tomorrow afternoon.',
 	smsConsent: true,
 	idempotencyKey: 'idem-abc-123',
+	turnstileToken: 'valid-turnstile-token-abc',
 	consentRef: 'https://trusslabs.org/sms-demo#tcpa-sms-opt-in-v1',
 };
+
+function makeFetchWithTurnstile(upstreamHandler, turnstileHandler) {
+	return async (url, init) => {
+		if (String(url) === TURNSTILE_VERIFY_URL) {
+			if (turnstileHandler) return turnstileHandler(url, init);
+			return new Response(
+				JSON.stringify({ success: true, hostname: 'trusslabs.org' }),
+				{ status: 200, headers: { 'Content-Type': 'application/json' } },
+			);
+		}
+		return upstreamHandler(url, init);
+	};
+}
 
 function makePostRequest(body, headers = {}) {
 	return new Request('https://trusslabs.org/api/sms-demo', {
@@ -50,6 +69,11 @@ function assertNoSecretLeak(text, env = TEST_ENV) {
 		text.includes(env.SPEED_TO_LEAD_WEBHOOK_SECRET),
 		false,
 		'Response leaked webhook secret',
+	);
+	assert.equal(
+		text.includes(env.TURNSTILE_SECRET_KEY),
+		false,
+		'Response leaked Turnstile secret',
 	);
 	assert.equal(
 		text.includes('leads.example.test'),
@@ -336,7 +360,8 @@ describe('handleSmsDemoRequest', () => {
 			{
 				now: () => fixedNow,
 				uuid: () => 'unused-uuid',
-				fetchImpl: async (url, init) => {
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(async (url, init) => {
 					capturedUrl = String(url);
 					capturedInit = init;
 					return new Response(
@@ -348,7 +373,7 @@ describe('handleSmsDemoRequest', () => {
 						}),
 						{ status: 202, headers: { 'Content-Type': 'application/json' } },
 					);
-				},
+				}),
 			},
 		);
 
@@ -405,7 +430,8 @@ describe('handleSmsDemoRequest', () => {
 			makePostRequest(VALID_SUBMISSION),
 			TEST_ENV,
 			{
-				fetchImpl: async () =>
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(async () =>
 					new Response(
 						JSON.stringify({
 							ok: true,
@@ -414,7 +440,8 @@ describe('handleSmsDemoRequest', () => {
 							job_id: 'job_456',
 						}),
 						{ status: 200, headers: { 'Content-Type': 'application/json' } },
-					),
+					)
+				),
 			},
 		);
 
@@ -431,14 +458,16 @@ describe('handleSmsDemoRequest', () => {
 			makePostRequest(VALID_SUBMISSION),
 			TEST_ENV,
 			{
-				fetchImpl: async () =>
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(async () =>
 					new Response(
 						JSON.stringify({
 							error:
 								`Bad payload for ${TEST_ENV.SPEED_TO_LEAD_TENANT_ID} using ${TEST_ENV.SPEED_TO_LEAD_WEBHOOK_SECRET}`,
 						}),
 						{ status: 400 },
-					),
+					)
+				),
 			},
 		);
 		assert.equal(res.status, 400);
@@ -453,11 +482,13 @@ describe('handleSmsDemoRequest', () => {
 				makePostRequest(VALID_SUBMISSION),
 				TEST_ENV,
 				{
-					fetchImpl: async () =>
+					rateLimitStore: createMemoryRateLimitStore(),
+					fetchImpl: makeFetchWithTurnstile(async () =>
 						new Response(
 							`upstream error ${status} ${TEST_ENV.SPEED_TO_LEAD_WEBHOOK_SECRET} https://leads.example.test ${TEST_ENV.SPEED_TO_LEAD_TENANT_ID}`,
 							{ status },
-						),
+						)
+					),
 				},
 			);
 			assert.equal(res.status, 502, `Expected 502 for upstream ${status}`);
@@ -470,7 +501,10 @@ describe('handleSmsDemoRequest', () => {
 			makePostRequest(VALID_SUBMISSION),
 			TEST_ENV,
 			{
-				fetchImpl: async () => new Response('not json', { status: 202 }),
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(
+					async () => new Response('not json', { status: 202 }),
+				),
 			},
 		);
 		assert.equal(badUpstreamBody.status, 502);
@@ -482,11 +516,12 @@ describe('handleSmsDemoRequest', () => {
 			makePostRequest(VALID_SUBMISSION),
 			TEST_ENV,
 			{
-				fetchImpl: async () => {
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(async () => {
 					throw new Error(
 						`ECONNREFUSED https://leads.example.test secret=${TEST_ENV.SPEED_TO_LEAD_WEBHOOK_SECRET}`,
 					);
-				},
+				}),
 			},
 		);
 		assert.equal(networkRes.status, 502);
@@ -497,14 +532,16 @@ describe('handleSmsDemoRequest', () => {
 			TEST_ENV,
 			{
 				timeoutMs: 15,
-				fetchImpl: async (_url, init) =>
+				rateLimitStore: createMemoryRateLimitStore(),
+				fetchImpl: makeFetchWithTurnstile(async (_url, init) =>
 					new Promise((_, reject) => {
 						init.signal.addEventListener('abort', () => {
 							const err = new Error('aborted');
 							err.name = 'AbortError';
 							reject(err);
 						});
-					}),
+					})
+				),
 			},
 		);
 		assert.equal(timeoutRes.status, 504);
@@ -539,13 +576,28 @@ describe('Astro preview server /api/sms-demo middleware', () => {
 		const wwwDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 		const secret = 'preview-test-secret';
 		const tenantId = 'truss-preview';
+		const turnstileSecret = 'preview-turnstile-secret';
 		/** @type {{ url?: string; method?: string; sig?: string | string[]; raw: string } | null} */
 		let received = null;
+		let turnstileVerified = false;
 
 		const mockUpstream = http.createServer((req, res) => {
 			const chunks = [];
 			req.on('data', (chunk) => chunks.push(chunk));
 			req.on('end', () => {
+				if (req.url === '/turnstile/siteverify') {
+					const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+					turnstileVerified = payload.secret === turnstileSecret &&
+						payload.response === VALID_SUBMISSION.turnstileToken;
+					res.writeHead(200, { 'Content-Type': 'application/json' });
+					res.end(
+						JSON.stringify({
+							success: turnstileVerified,
+							hostname: '127.0.0.1',
+						}),
+					);
+					return;
+				}
 				received = {
 					url: req.url,
 					method: req.method,
@@ -571,9 +623,14 @@ describe('Astro preview server /api/sms-demo middleware', () => {
 		const prevBase = process.env.SPEED_TO_LEAD_BASE_URL;
 		const prevTenant = process.env.SPEED_TO_LEAD_TENANT_ID;
 		const prevSecret = process.env.SPEED_TO_LEAD_WEBHOOK_SECRET;
+		const prevTurnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+		const prevTurnstileVerifyUrl = process.env.SMS_DEMO_TEST_TURNSTILE_VERIFY_URL;
 		process.env.SPEED_TO_LEAD_BASE_URL = `http://127.0.0.1:${upAddr.port}`;
 		process.env.SPEED_TO_LEAD_TENANT_ID = tenantId;
 		process.env.SPEED_TO_LEAD_WEBHOOK_SECRET = secret;
+		process.env.TURNSTILE_SECRET_KEY = turnstileSecret;
+		process.env.SMS_DEMO_TEST_TURNSTILE_VERIFY_URL =
+			`http://127.0.0.1:${upAddr.port}/turnstile/siteverify`;
 
 		const previewSrv = await astroPreview({
 			root: wwwDir,
@@ -619,6 +676,7 @@ describe('Astro preview server /api/sms-demo middleware', () => {
 			assert.equal(okBody.ok, true);
 			assert.equal(okBody.leadId, 'prev_lead');
 
+			assert.equal(turnstileVerified, true);
 			assert.ok(received);
 			assert.equal(received.url, `/webhooks/leads/${tenantId}`);
 			const expectedSig = 'sha256=' +
@@ -634,6 +692,14 @@ describe('Astro preview server /api/sms-demo middleware', () => {
 			if (prevSecret === undefined) {
 				delete process.env.SPEED_TO_LEAD_WEBHOOK_SECRET;
 			} else process.env.SPEED_TO_LEAD_WEBHOOK_SECRET = prevSecret;
+			if (prevTurnstileSecret === undefined) {
+				delete process.env.TURNSTILE_SECRET_KEY;
+			} else process.env.TURNSTILE_SECRET_KEY = prevTurnstileSecret;
+			if (prevTurnstileVerifyUrl === undefined) {
+				delete process.env.SMS_DEMO_TEST_TURNSTILE_VERIFY_URL;
+			} else {
+				process.env.SMS_DEMO_TEST_TURNSTILE_VERIFY_URL = prevTurnstileVerifyUrl;
+			}
 		}
 	});
 });

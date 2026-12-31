@@ -54,6 +54,24 @@ The `/api/sms-demo` endpoint forwards validated, explicitly consented SMS demo s
 - `SPEED_TO_LEAD_BASE_URL` — Base URL of the `speed-to-lead` service (e.g., `https://speed-to-lead.example.com`).
 - `SPEED_TO_LEAD_TENANT_ID` — Tenant ID configured in `speed-to-lead`.
 - `SPEED_TO_LEAD_WEBHOOK_SECRET` — Shared HMAC-SHA256 signing secret (**store as an encrypted Secret**, never plain text or `PUBLIC_*`).
+- `TURNSTILE_SITE_KEY` — Public Cloudflare Turnstile site key. Injected at runtime into `/sms-demo` and `/speed-to-lead` HTML by `www/functions/_middleware.js` (`HTMLRewriter`), so you do not need to rebuild the static site when changing keys. (Astro dev/preview also accepts `PUBLIC_TURNSTILE_SITE_KEY`.)
+- `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile secret key (**store as an encrypted Secret**, never plain text or `PUBLIC_*`). `/api/sms-demo` fails closed with HTTP `503` if this secret is missing.
+- `TURNSTILE_EXPECTED_HOSTNAME` *(optional)* — Exact hostname to require in Turnstile `siteverify` responses (e.g., `trusslabs.org`). Leave unset on Preview deployments if you share a test widget across preview subdomains.
+
+### Rate limiting (`SMS_DEMO_RATE_LIMIT` KV binding + automatic fallback)
+
+After Turnstile passes and before forwarding to `speed-to-lead`, `/api/sms-demo` enforces sliding-window rate limits using SHA-256-hashed keys (raw phone numbers and IP addresses are never stored):
+
+- **Per-phone:** `2` submissions per normalized E.164 phone number per `24 hours`.
+- **Per-IP:** `5` submissions per client IP (`cf-connecting-ip`) per `1 hour`.
+- Requests exceeding either limit receive `429 Too Many Requests` with a `Retry-After` header.
+
+To share counters globally across all Cloudflare edge PoPs, create a KV namespace and bind it in **Pages → truss-labs → Settings → Functions → KV namespace bindings**:
+
+- Variable name: `SMS_DEMO_RATE_LIMIT`
+- KV namespace: e.g., `truss-labs-sms-demo-rate-limit` (bind for Production and Preview if desired).
+
+If `SMS_DEMO_RATE_LIMIT` is not bound yet, the endpoint automatically falls back to the Cloudflare Workers Cache API (`caches.default`, per-PoP) in production and an in-memory store in local Astro dev/preview.
 
 Set them for **both** Production and Preview environments if you want preview deploys to submit live leads.
 
@@ -61,6 +79,9 @@ For local testing:
 
 - Copy `www/.env.example` to `www/.env` for `npm run dev` / `npm run preview` (Astro loads it via Vite middleware in `www/astro.config.mjs`).
 - Copy `www/.env.example` to `www/.dev.vars` if testing the Cloudflare Pages Function directly with `npx wrangler pages dev dist`.
+- Use Cloudflare's official dummy Turnstile test keys locally (no real captcha challenge required):
+  - Always passes: `TURNSTILE_SITE_KEY=1x00000000000000000000AA` and `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`
+  - Always fails (server): `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA`
 - Both `.env` and `.dev.vars` are gitignored — never commit real secrets.
 
 ## Canonical domains
