@@ -202,4 +202,53 @@ describe('A2P 10DLC compliance pages (trusslabs.org)', () => {
 			'Expected valid submit to scroll #form-confirmation into view'
 		);
 	});
+
+	it('frames /sms-demo as the live interactive SMS sandbox with a brokerage inquiry CTA and removes old sales-lead copy', () => {
+		const html = readDistPage('sms-demo/index.html');
+		const text = normalizeText(html);
+
+		const headerMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
+		assert.ok(headerMatch, 'Expected <header> on /sms-demo');
+		assert.match(
+			headerMatch[0],
+			/href="mailto:contact@trusslabs\.org"[^>]*>\s*contact@trusslabs\.org\s*<\/a>/i,
+			'Expected header customer inquiry CTA linking to mailto:contact@trusslabs.org'
+		);
+
+		const requiredSandboxStrings = [
+			'Try the Live Interactive SMS Sandbox',
+			'Truss Labs Demo Realty',
+			'Start Live SMS Demo',
+			'Interested for Your Brokerage? Contact Truss Labs',
+			'Run another demo',
+		];
+		for (const phrase of requiredSandboxStrings) {
+			assert.ok(text.includes(phrase), `Missing live SMS sandbox copy on /sms-demo: ${phrase}`);
+		}
+
+		assert.ok(
+			html.includes('placeholder="e.g. 142 Court St — optional, referenced in your demo text"'),
+			'Expected updated Property Address placeholder on /sms-demo'
+		);
+
+		const removedSalesStrings = [
+			'Live Demo Request & SMS Consent',
+			'Request Demo & Confirm SMS Opt-In',
+			'Send via Email (contact@trusslabs.org)',
+			'Submit another request',
+			'Your SMS demo request and explicit opt-in have been recorded',
+		];
+		for (const stale of removedSalesStrings) {
+			assert.equal(
+				text.includes(stale),
+				false,
+				`Expected old sales-lead copy to be removed from /sms-demo text: ${stale}`
+			);
+			assert.equal(
+				html.replace(/&amp;/g, '&').includes(stale),
+				false,
+				`Expected old sales-lead copy to be removed from /sms-demo HTML/script: ${stale}`
+			);
+		}
+	});
 });

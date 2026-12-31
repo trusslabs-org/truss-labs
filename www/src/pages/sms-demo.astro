@@ -4,14 +4,17 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
 	title="SMS Demo & Opt-In"
-	description="Request a live product demo and opt in to conversational SMS follow-up from Truss Labs Inc."
+	description="Try the interactive live SMS sandbox from Truss Labs Inc. — test a simulated homebuyer conversation on your phone."
 >
 	<article class="pb-12 text-text leading-relaxed space-y-10">
 		<header class="space-y-6">
 			<div class="space-y-4">
 				<h2 class="text-dim border-l-2 border-accent pl-4 font-bold tracking-tight">SMS Demo &amp; Opt-In</h2>
 				<p class="text-sm text-dim">
-					Request a live product demo and optionally opt in to conversational SMS follow-up from <strong class="text-text">Truss Labs Inc.</strong> (Brooklyn, NY). Standard opt-in and opt-out rules are detailed in our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+					Try the interactive live SMS demo from <strong class="text-text">Truss Labs Inc.</strong> (Brooklyn, NY) and optionally opt in to receive a simulated homebuyer text conversation right on your phone. Standard opt-in and opt-out rules are detailed in our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+				</p>
+				<p class="text-xs text-dim">
+					Want to deploy this for your brokerage or inquire as a customer? Contact Truss Labs directly at <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.
 				</p>
 			</div>
 
@@ -44,8 +47,11 @@ import Layout from '../layouts/Layout.astro';
 		<section aria-labelledby="optin-form-heading" class="bg-surface border border-border-dim rounded p-6 md:p-8 space-y-6">
 			<div class="space-y-2 border-b border-border-dim pb-4">
 				<h3 id="optin-form-heading" class="text-text text-sm font-bold">
-					Live Demo Request &amp; SMS Consent
+					Try the Live Interactive SMS Sandbox
 				</h3>
+				<p class="text-dim text-xs leading-relaxed">
+					Test the product right now by playing the role of a homebuyer. Submitting this form triggers our live demo (<strong class="text-text">Truss Labs Demo Realty</strong>) to text your phone so you can reply, qualify, and book a sample showing.
+				</p>
 				<p class="text-dim text-xs">
 					All fields marked <span class="text-accent">*</span> are required. Consent to receive SMS messages is unchecked by default and is never required as a condition of purchase.
 				</p>
@@ -119,7 +125,7 @@ import Layout from '../layouts/Layout.astro';
 						name="listingAddress"
 						type="text"
 						autocomplete="street-address"
-						placeholder="123 Bedford Ave, Brooklyn, NY 11211"
+						placeholder="e.g. 142 Court St — optional, referenced in your demo text"
 						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
 					/>
 					<p id="error-listing-address" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
@@ -133,7 +139,7 @@ import Layout from '../layouts/Layout.astro';
 						id="notes"
 						name="notes"
 						rows="3"
-						placeholder="Share your inquiry context, preferred demo times, or questions."
+						placeholder="Share sample buyer context (e.g. timeline, budget, or questions for the demo)."
 						class="w-full rounded border border-border-dim bg-bg px-3 py-2.5 text-sm text-text placeholder:text-dim/60 focus:border-accent focus:outline-none"
 					></textarea>
 					<p id="error-notes" class="text-xs text-[var(--sys-color-status-err)]" aria-live="polite" hidden></p>
@@ -164,7 +170,7 @@ import Layout from '../layouts/Layout.astro';
 						type="submit"
 						class="rounded bg-accent px-5 py-2.5 text-sm font-bold text-bg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
 					>
-						Request Demo &amp; Confirm SMS Opt-In
+						Start Live SMS Demo
 					</button>
 					<span class="text-xs text-dim">
 						We text you right away during business hours (9:00 AM–8:00 PM ET), or at 9:00 AM ET the next day outside those hours.
@@ -186,7 +192,7 @@ import Layout from '../layouts/Layout.astro';
 						Check your phone — we just texted you!
 					</h4>
 					<p id="confirm-body" class="text-dim text-xs leading-relaxed">
-						Your SMS demo request and explicit opt-in have been recorded. We send the opening text right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.
+						Your explicit opt-in has been recorded and <strong class="text-text">Truss Labs Demo Realty</strong> is texting you as a simulated homebuyer inquiry (immediately during business hours, 9:00 AM–8:00 PM ET, or at 9:00 AM ET the next day). Reply to the text to try qualifying and booking a sample slot live. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.
 					</p>
 				</div>
 
@@ -223,14 +229,14 @@ import Layout from '../layouts/Layout.astro';
 						href="mailto:contact@trusslabs.org"
 						class="rounded bg-accent px-4 py-2 text-xs font-bold text-bg! hover:no-underline! hover:opacity-90"
 					>
-						Send via Email (contact@trusslabs.org)
+						Interested for Your Brokerage? Contact Truss Labs
 					</a>
 					<button
 						id="reset-demo-form"
 						type="button"
 						class="rounded border border-border-dim bg-bg px-4 py-2 text-xs font-bold text-text hover:border-accent cursor-pointer"
 					>
-						Submit another request
+						Run another demo
 					</button>
 				</div>
 			</div>
@@ -297,7 +303,7 @@ import Layout from '../layouts/Layout.astro';
 				return;
 			}
 
-			const defaultSubmitLabel = submitBtn ? submitBtn.textContent : "Request Demo & Confirm SMS Opt-In";
+			const defaultSubmitLabel = submitBtn ? submitBtn.textContent.trim() : "Start Live SMS Demo";
 
 			function generateIdempotencyKey() {
 				if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -423,7 +429,7 @@ import Layout from '../layouts/Layout.astro';
 				}
 
 				if (!consented) {
-					const msg = "Please check the SMS consent box to confirm explicit opt-in.";
+					const msg = "Please check the SMS consent box to receive the live demo text, or email contact@trusslabs.org directly for customer and brokerage inquiries without SMS.";
 					setFieldError(consentInput, consentErr, msg);
 					problems.push(msg);
 					firstInvalid = firstInvalid || consentInput;
@@ -489,13 +495,13 @@ import Layout from '../layouts/Layout.astro';
 				}
 				if (confirmHeading) {
 					confirmHeading.textContent = replayed
-						? "Your SMS demo request is already on its way."
+						? "Your live SMS demo is already on its way."
 						: "Check your phone — we just texted you!";
 				}
 				if (confirmBody) {
 					confirmBody.innerHTML = replayed
-						? 'We already received this request, so we did not send a duplicate message. We send opening texts right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.'
-						: 'Your SMS demo request and explicit opt-in have been recorded. We send the opening text right away during business hours (9:00 AM–8:00 PM ET); requests submitted outside those hours are delivered at 9:00 AM ET the next day. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.';
+						? 'We already received this request, so we did not send a duplicate message. <strong class="text-text">Truss Labs Demo Realty</strong> is already texting you as a simulated homebuyer inquiry (immediately during business hours, 9:00 AM–8:00 PM ET, or at 9:00 AM ET the next day). Reply to the text to try qualifying and booking a sample slot live. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.'
+						: 'Your explicit opt-in has been recorded and <strong class="text-text">Truss Labs Demo Realty</strong> is texting you as a simulated homebuyer inquiry (immediately during business hours, 9:00 AM–8:00 PM ET, or at 9:00 AM ET the next day). Reply to the text to try qualifying and booking a sample slot live. Need help? Email <a href="mailto:contact@trusslabs.org">contact@trusslabs.org</a>.';
 				}
 
 				if (confirmName) confirmName.textContent = fullName;
@@ -522,15 +528,16 @@ import Layout from '../layouts/Layout.astro';
 				}
 
 				if (confirmMailto) {
-					const subject = "Live Demo Request & SMS Opt-In — " + fullName;
+					const subject = "Brokerage Inquiry — Truss Labs Speed-to-Lead";
 					const lines = [
-						"Full Name: " + fullName,
-						"Mobile Phone: " + displayPhone,
+						"Hi Truss Labs,",
+						"",
+						"I tried the live interactive SMS sandbox and would like to discuss deploying Speed-to-Lead for my brokerage.",
+						"",
+						"Name: " + fullName,
 						"Email: " + email,
-						"SMS Consent: Agreed (" + timestamp + ")",
+						"Phone: " + displayPhone,
 					];
-					if (listingAddress) lines.push("Property Address: " + listingAddress);
-					if (notes) lines.push("Notes: " + notes);
 					confirmMailto.setAttribute(
 						"href",
 						"mailto:contact@trusslabs.org?subject=" +
