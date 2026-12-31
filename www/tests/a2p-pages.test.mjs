@@ -207,8 +207,10 @@ describe('A2P 10DLC compliance pages (trusslabs.org)', () => {
 		const html = readDistPage('sms-demo/index.html');
 		const text = normalizeText(html);
 
-		const headerMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
-		assert.ok(headerMatch, 'Expected <header> on /sms-demo');
+		const articleMatch = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/i);
+		assert.ok(articleMatch, 'Expected <article> on /sms-demo');
+		const headerMatch = articleMatch[0].match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
+		assert.ok(headerMatch, 'Expected <header> inside <article> on /sms-demo');
 		assert.match(
 			headerMatch[0],
 			/href="mailto:contact@trusslabs\.org"[^>]*>\s*contact@trusslabs\.org\s*<\/a>/i,
