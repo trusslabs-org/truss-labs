@@ -7,11 +7,38 @@ import Layout from '../layouts/Layout.astro';
 	description="Request a live product demo and opt in to conversational SMS follow-up from Truss Labs Inc."
 >
 	<article class="pb-12 text-text leading-relaxed space-y-10">
-		<header class="space-y-4">
-			<h2 class="text-dim border-l-2 border-accent pl-4 font-bold tracking-tight">SMS Demo &amp; Opt-In</h2>
-			<p class="text-sm text-dim">
-				Request a live product demo and optionally opt in to conversational SMS follow-up from <strong class="text-text">Truss Labs Inc.</strong> (Brooklyn, NY). Standard opt-in and opt-out rules are detailed in our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
-			</p>
+		<header class="space-y-6">
+			<div class="space-y-4">
+				<h2 class="text-dim border-l-2 border-accent pl-4 font-bold tracking-tight">SMS Demo &amp; Opt-In</h2>
+				<p class="text-sm text-dim">
+					Request a live product demo and optionally opt in to conversational SMS follow-up from <strong class="text-text">Truss Labs Inc.</strong> (Brooklyn, NY). Standard opt-in and opt-out rules are detailed in our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+				</p>
+			</div>
+
+			<figure class="bg-surface border border-border-dim rounded-lg p-3 sm:p-4 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
+				<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+					<span class="font-bold text-accent tracking-wide">60-Second Walkthrough</span>
+					<span class="text-dim">Audio + synced captions · click play</span>
+				</div>
+				<div class="relative w-full aspect-video overflow-hidden rounded border border-border-dim bg-bg">
+					<video
+						id="speed-to-lead-demo-video"
+						controls
+						playsinline
+						preload="metadata"
+						poster="/media/speed-to-lead-demo-poster.webp"
+						aria-label="60-second Speed-to-Lead AI SMS product demo walkthrough"
+						class="block h-full w-full object-contain bg-bg"
+					>
+						<source src="/media/speed-to-lead-demo-16x9.mp4" type="video/mp4" />
+						Your browser does not support HTML5 video.
+						<a href="/media/speed-to-lead-demo-16x9.mp4">Download the 60-second demo video (MP4)</a>.
+					</video>
+				</div>
+				<figcaption class="text-xs text-dim leading-relaxed">
+					Watch the 60-second walkthrough — then test it live on your own phone below.
+				</figcaption>
+			</figure>
 		</header>
 
 		<section aria-labelledby="optin-form-heading" class="bg-surface border border-border-dim rounded p-6 md:p-8 space-y-6">
