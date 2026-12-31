@@ -46,6 +46,7 @@ describe('/governance page', () => {
 				'Incorporated: April 17, 2026',
 				'Brooklyn, NY',
 				'How it operates',
+				'Truss Labs Inc. is an independent research and engineering lab building AI agent infrastructure, governance systems, and applied software products.',
 			]
 		) {
 			assert.ok(text.includes(expected), `Missing expected text on /governance: ${expected}`);
