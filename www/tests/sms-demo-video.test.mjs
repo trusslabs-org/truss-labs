@@ -13,6 +13,7 @@ const VIDEO_FILE = 'speed-to-lead-demo-16x9.mp4';
 const POSTER_FILE = 'speed-to-lead-demo-poster.webp';
 const EXCLUDED_VERTICAL_VIDEO = 'speed-to-lead-demo-9x16.mp4';
 
+const OLD_VIDEO_BYTES = 8_366_614;
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 const MAX_POSTER_BYTES = 500 * 1024;
 
@@ -27,10 +28,43 @@ function readHeaderBytes(filePath, length) {
 	}
 }
 
+function findTopLevelMp4Atoms(filePath) {
+	const { size: fileSize } = statSync(filePath);
+	const fd = openSync(filePath, 'r');
+	const atoms = new Map();
+	try {
+		let offset = 0;
+		const header = Buffer.alloc(16);
+		while (offset + 8 <= fileSize) {
+			const bytesRead = readSync(fd, header, 0, Math.min(16, fileSize - offset), offset);
+			if (bytesRead < 8) break;
+			let boxSize = header.readUInt32BE(0);
+			const boxType = header.subarray(4, 8).toString('ascii');
+			if (boxSize === 1) {
+				if (bytesRead < 16) break;
+				boxSize = Number(header.readBigUInt64BE(8));
+			} else if (boxSize === 0) {
+				boxSize = fileSize - offset;
+			}
+			if (boxSize < 8) break;
+			if (!atoms.has(boxType)) atoms.set(boxType, offset);
+			offset += boxSize;
+		}
+	} finally {
+		closeSync(fd);
+	}
+	return atoms;
+}
+
 function assertValidMp4(filePath) {
 	assert.equal(existsSync(filePath), true, `Expected MP4 to exist: ${filePath}`);
 	const { size } = statSync(filePath);
 	assert.ok(size > 0, `Expected MP4 to be non-empty: ${filePath}`);
+	assert.notEqual(
+		size,
+		OLD_VIDEO_BYTES,
+		`Expected updated MP4, not previous SOUL-TRUSS_LABS-040 render (${OLD_VIDEO_BYTES} bytes): ${filePath}`,
+	);
 	assert.ok(
 		size < MAX_VIDEO_BYTES,
 		`Expected MP4 to be under 25 MiB (${size} bytes): ${filePath}`,
@@ -40,6 +74,15 @@ function assertValidMp4(filePath) {
 		header.subarray(4, 8).toString('ascii'),
 		'ftyp',
 		`Expected MP4 ftyp header in ${filePath}`,
+	);
+	const atoms = findTopLevelMp4Atoms(filePath);
+	assert.ok(atoms.has('moov'), `Expected moov atom in ${filePath}`);
+	assert.ok(atoms.has('mdat'), `Expected mdat atom in ${filePath}`);
+	assert.ok(
+		atoms.get('moov') < atoms.get('mdat'),
+		`Expected faststart MP4 with moov (${atoms.get('moov')}) before mdat (${
+			atoms.get('mdat')
+		}): ${filePath}`,
 	);
 }
 
@@ -109,7 +152,7 @@ describe('Speed-to-Lead demo video embed (/sms-demo/)', () => {
 		assert.match(openTag, /\bcontrols\b/i);
 		assert.match(openTag, /\bplaysinline\b/i);
 		assert.match(openTag, /\bpreload="metadata"/i);
-		assert.match(openTag, /\bposter="\/media\/speed-to-lead-demo-poster\.webp"/i);
+		assert.match(openTag, /\bposter="\/media\/speed-to-lead-demo-poster\.webp\?v=2"/i);
 		assert.equal(
 			/\bautoplay\b/i.test(openTag),
 			false,
@@ -118,8 +161,13 @@ describe('Speed-to-Lead demo video embed (/sms-demo/)', () => {
 
 		assert.match(
 			videoBlock,
-			/<source\b[^>]*src="\/media\/speed-to-lead-demo-16x9\.mp4"[^>]*type="video\/mp4"|<source\b[^>]*type="video\/mp4"[^>]*src="\/media\/speed-to-lead-demo-16x9\.mp4"/i,
-			'Expected MP4 <source> pointing to /media/speed-to-lead-demo-16x9.mp4',
+			/<source\b[^>]*src="\/media\/speed-to-lead-demo-16x9\.mp4\?v=2"[^>]*type="video\/mp4"|<source\b[^>]*type="video\/mp4"[^>]*src="\/media\/speed-to-lead-demo-16x9\.mp4\?v=2"/i,
+			'Expected MP4 <source> pointing to /media/speed-to-lead-demo-16x9.mp4?v=2',
+		);
+		assert.match(
+			videoBlock,
+			/<a\b[^>]*href="\/media\/speed-to-lead-demo-16x9\.mp4\?v=2"/i,
+			'Expected fallback download link pointing to /media/speed-to-lead-demo-16x9.mp4?v=2',
 		);
 
 		assert.ok(
@@ -128,5 +176,23 @@ describe('Speed-to-Lead demo video embed (/sms-demo/)', () => {
 			),
 			'Expected framing cue text inside <header>',
 		);
+	});
+
+	it('omits unversioned demo media references from built /sms-demo/ and /speed-to-lead/ pages', () => {
+		for (const relPath of ['sms-demo/index.html', 'speed-to-lead/index.html']) {
+			const pagePath = join(DIST_DIR, relPath);
+			assert.equal(existsSync(pagePath), true, `Expected built dist/${relPath}`);
+			const html = readFileSync(pagePath, 'utf8');
+			assert.equal(
+				html.includes('/media/speed-to-lead-demo-16x9.mp4"'),
+				false,
+				`Unexpected unversioned MP4 URL in dist/${relPath}`,
+			);
+			assert.equal(
+				html.includes('/media/speed-to-lead-demo-poster.webp"'),
+				false,
+				`Unexpected unversioned poster URL in dist/${relPath}`,
+			);
+		}
 	});
 });

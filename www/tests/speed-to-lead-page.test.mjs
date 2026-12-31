@@ -325,9 +325,10 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 		assert.match(openTag, /\bcontrols\b/i);
 		assert.match(openTag, /\bplaysinline\b/i);
 		assert.match(openTag, /\bpreload="metadata"/i);
-		assert.match(openTag, /\bposter="\/media\/speed-to-lead-demo-poster\.webp"/i);
+		assert.match(openTag, /\bposter="\/media\/speed-to-lead-demo-poster\.webp\?v=2"/i);
 		assert.equal(/\bautoplay\b/i.test(openTag), false, 'Video must not autoplay');
-		assert.match(videoMatch[0], /src="\/media\/speed-to-lead-demo-16x9\.mp4"/i);
+		assert.match(videoMatch[0], /src="\/media\/speed-to-lead-demo-16x9\.mp4\?v=2"/i);
+		assert.match(videoMatch[0], /href="\/media\/speed-to-lead-demo-16x9\.mp4\?v=2"/i);
 	});
 
 	it('enforces gwevans/skills deslop-ui rules on the restored dark /speed-to-lead page', () => {
@@ -357,8 +358,16 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 				'QUIET HOURS',
 			]
 		) {
-			assert.equal(html.includes(reverted), false, `HTML must not contain reverted token: ${reverted}`);
-			assert.equal(css.includes(reverted), false, `CSS must not contain reverted token: ${reverted}`);
+			assert.equal(
+				html.includes(reverted),
+				false,
+				`HTML must not contain reverted token: ${reverted}`,
+			);
+			assert.equal(
+				css.includes(reverted),
+				false,
+				`CSS must not contain reverted token: ${reverted}`,
+			);
 			assert.equal(
 				clientSrc.includes(reverted),
 				false,
@@ -398,7 +407,11 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 		const activeShadows = [...css.matchAll(/box-shadow\s*:\s*([^;}\n]+)/gi)]
 			.map((m) => m[1].trim().toLowerCase())
 			.filter((val) => val !== 'none');
-		assert.deepEqual(activeShadows, [], `Built CSS must not contain active box-shadow: ${activeShadows}`);
+		assert.deepEqual(
+			activeShadows,
+			[],
+			`Built CSS must not contain active box-shadow: ${activeShadows}`,
+		);
 
 		// No Tailwind uppercase class, zero-padded numbering, or visible separator characters
 		assert.equal(
@@ -413,7 +426,11 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 				`Body HTML must not use zero-padded numbering ${padded}`,
 			);
 		}
-		assert.equal(bodyText.includes('\u00b7'), false, 'Visible text must not contain middot separators');
+		assert.equal(
+			bodyText.includes('\u00b7'),
+			false,
+			'Visible text must not contain middot separators',
+		);
 		assert.equal(bodyText.includes(' | '), false, 'Visible text must not contain pipe separators');
 		assert.equal(
 			bodyHtml.includes('&middot;'),
@@ -440,9 +457,15 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 		}
 
 		// Hero primary CTA has no decorative arrow SVG
-		const heroCtaMatch = html.match(/<a\b[^>]*href="#try-demo"[^>]*class="stl-btn-primary[\s\S]*?<\/a>/i);
+		const heroCtaMatch = html.match(
+			/<a\b[^>]*href="#try-demo"[^>]*class="stl-btn-primary[\s\S]*?<\/a>/i,
+		);
 		assert.ok(heroCtaMatch, 'Expected hero primary CTA');
-		assert.equal(heroCtaMatch[0].includes('<svg'), false, 'Hero primary CTA must not contain arrow SVG');
+		assert.equal(
+			heroCtaMatch[0].includes('<svg'),
+			false,
+			'Hero primary CTA must not contain arrow SVG',
+		);
 
 		// Dark-themed Turnstile widget preserved from 6bde76a
 		const turnstileTag = html.match(/<div\b[^>]*id="turnstile-widget"[^>]*>/i)?.[0] || '';
@@ -451,19 +474,38 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 
 		// Tooltip-based input hints (zero permanent visible <p> sublabels under #phone / #email)
 		for (const tipId of ['tip-phone', 'tip-email']) {
-			const tipMatch = html.match(new RegExp(`<span\\b[^>]*id="${tipId}"[^>]*role="tooltip"[^>]*>`, 'i'));
+			const tipMatch = html.match(
+				new RegExp(`<span\\b[^>]*id="${tipId}"[^>]*role="tooltip"[^>]*>`, 'i'),
+			);
 			assert.ok(tipMatch, `Expected accessible tooltip #${tipId} with role="tooltip"`);
 		}
-		assert.equal(html.includes('id="phone-helper"'), false, 'Must not render permanent phone sublabel');
-		assert.equal(html.includes('id="email-helper"'), false, 'Must not render permanent email sublabel');
+		assert.equal(
+			html.includes('id="phone-helper"'),
+			false,
+			'Must not render permanent phone sublabel',
+		);
+		assert.equal(
+			html.includes('id="email-helper"'),
+			false,
+			'Must not render permanent email sublabel',
+		);
 
 		// Exception-only quiet-hours badge starts hidden in HTML and toggles in client script
 		const badgeTag = html.match(/<span\b[^>]*id="quiet-hours-badge"[^>]*>/i)?.[0] || '';
 		assert.ok(badgeTag, 'Expected #quiet-hours-badge');
 		assert.match(badgeTag, /\bhidden\b/i, '#quiet-hours-badge must start hidden during open hours');
-		assert.ok(clientSrc.includes('quietBadge.hidden = true'), 'Client must hide badge in open hours');
-		assert.ok(clientSrc.includes('quietBadge.hidden = false'), 'Client must show badge in quiet hours');
-		assert.ok(clientSrc.includes("'Quiet hours'"), 'Client must use sentence-case Quiet hours badge');
+		assert.ok(
+			clientSrc.includes('quietBadge.hidden = true'),
+			'Client must hide badge in open hours',
+		);
+		assert.ok(
+			clientSrc.includes('quietBadge.hidden = false'),
+			'Client must show badge in quiet hours',
+		);
+		assert.ok(
+			clientSrc.includes("'Quiet hours'"),
+			'Client must use sentence-case Quiet hours badge',
+		);
 		assert.ok(clientSrc.includes('clearFieldError'), 'Client must clear field errors on edit');
 
 		// Form accessibility: every form control has aria-describedby pointing to real DOM IDs
@@ -477,7 +519,9 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 				['sms-consent', 'error-sms-consent'],
 			]
 		) {
-			const tagMatch = html.match(new RegExp(`<(?:input|textarea)\\b[^>]*id="${fieldId}"[^>]*>`, 'i'));
+			const tagMatch = html.match(
+				new RegExp(`<(?:input|textarea)\\b[^>]*id="${fieldId}"[^>]*>`, 'i'),
+			);
 			assert.ok(tagMatch, `Expected control #${fieldId}`);
 			const descMatch = tagMatch[0].match(/\baria-describedby="([^"]+)"/i);
 			assert.ok(descMatch, `Control #${fieldId} must define aria-describedby`);
@@ -514,7 +558,9 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 
 		// Email helper clarifies calendar invite purpose
 		assert.ok(
-			text.includes('Used to send your sample calendar invite when you book a showing time in the demo.'),
+			text.includes(
+				'Used to send your sample calendar invite when you book a showing time in the demo.',
+			),
 		);
 
 		// Optional listingAddress & notes collapsed inside <details id="optional-context-details">
