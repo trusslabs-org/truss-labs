@@ -32,30 +32,34 @@ const headerMailto =
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
 			rel="stylesheet"
 		/>
 	</head>
-	<body class="font-sans antialiased selection:bg-[#a63a17] selection:text-white">
-		<header class="stl-masthead sticky top-0 z-30">
-			<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+	<body class="font-sans antialiased selection:bg-[#14b8a6] selection:text-[#04131c]">
+		<header class="stl-header sticky top-0 z-30">
+			<div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
 				<a href="/speed-to-lead" class="inline-flex flex-col shrink-0 py-1 no-underline">
-					<span class="stl-wordmark-title">Speed-to-Lead AI</span>
-					<span class="stl-wordmark-sub">by Truss Labs</span>
+					<span class="font-display text-base font-bold tracking-tight text-[#f8fafc] leading-tight">
+						Speed-to-Lead AI
+					</span>
+					<span class="text-xs font-medium text-[#94a3b8]">
+						by Truss Labs
+					</span>
 				</a>
 
-				<nav aria-label="Primary" class="flex items-center gap-4 sm:gap-7">
+				<nav aria-label="Primary" class="flex items-center gap-4 sm:gap-6">
 					<a href="#walkthrough" class="stl-nav-link hidden sm:inline-flex items-center min-h-[44px]">
 						Walkthrough
 					</a>
 					<a href="#try-demo" class="stl-nav-link hidden md:inline-flex items-center min-h-[44px]">
-						Live SMS Demo
+						Live SMS demo
 					</a>
 					<a
 						href={headerMailto}
-						class="stl-btn-ink inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold whitespace-nowrap no-underline"
+						class="stl-btn-secondary inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap no-underline"
 					>
-						Book for Your Brokerage
+						Book for your brokerage
 					</a>
 				</nav>
 			</div>
@@ -66,9 +70,9 @@ const headerMailto =
 		</main>
 
 		<footer class="stl-footer mt-20">
-			<div class="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 text-sm text-[var(--stl-ink-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+			<div class="mx-auto flex max-w-5xl flex-col gap-5 px-5 py-10 text-sm text-[#94a3b8] sm:flex-row sm:items-center sm:justify-between sm:px-8">
 				<div class="space-y-1">
-					<p class="font-semibold text-[var(--stl-ink)]">Truss Labs Inc. (Brooklyn, NY)</p>
+					<p class="font-semibold text-[#f8fafc]">Truss Labs Inc. (Brooklyn, NY)</p>
 					<p>
 						Questions or brokerage inquiries:{' '}
 						<a href="mailto:contact@trusslabs.org" class="stl-link">
@@ -83,7 +87,7 @@ const headerMailto =
 					<a href="/terms" class="stl-nav-link inline-flex items-center min-h-[44px]">
 						Terms of Service
 					</a>
-					<span class="stl-tabular text-[var(--stl-ink-muted)]">&copy; {new Date().getFullYear()} Truss Labs Inc.</span>
+					<span class="stl-tabular text-[#94a3b8]">&copy; {new Date().getFullYear()} Truss Labs Inc.</span>
 				</nav>
 			</div>
 		</footer>

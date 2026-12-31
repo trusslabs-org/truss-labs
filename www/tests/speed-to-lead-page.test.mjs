@@ -224,18 +224,25 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 
 		assert.match(
 			html,
-			/fonts\.googleapis\.com\/css2\?[^"]*family=Fraunces/i,
-			'Expected Fraunces display serif font link',
+			/fonts\.googleapis\.com\/css2\?[^"]*family=Inter/i,
+			'Expected Inter body font link',
 		);
 		assert.match(
 			html,
-			/fonts\.googleapis\.com\/css2\?[^"]*Source\+Sans\+3/i,
-			'Expected Source Sans 3 body font link',
+			/fonts\.googleapis\.com\/css2\?[^"]*Plus\+Jakarta\+Sans/i,
+			'Expected Plus Jakarta Sans display font link',
 		);
-		assert.ok(css.includes('Fraunces'), 'Expected Fraunces in built CSS');
-		assert.ok(css.includes('Source Sans 3'), 'Expected Source Sans 3 in built CSS');
+		assert.ok(css.includes('Plus Jakarta Sans'), 'Expected Plus Jakarta Sans in built CSS');
+		assert.ok(css.includes('Inter'), 'Expected Inter in built CSS');
 
-		for (const forbiddenFontUrl of ['family=Inter', 'Plus+Jakarta+Sans', 'Space+Grotesk', 'JetBrains+Mono']) {
+		for (
+			const forbiddenFontUrl of [
+				'family=Fraunces',
+				'Source+Sans+3',
+				'Space+Grotesk',
+				'JetBrains+Mono',
+			]
+		) {
 			assert.equal(
 				html.includes(forbiddenFontUrl),
 				false,
@@ -247,10 +254,9 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 				'JetBrains Mono',
 				'font-mono',
 				'--font-mono',
-				'Plus Jakarta Sans',
+				'Fraunces',
+				'Source Sans 3',
 				'Space Grotesk',
-				'"Inter"',
-				"'Inter'",
 			]
 		) {
 			assert.equal(html.includes(forbidden), false, `HTML must not contain ${forbidden}`);
@@ -270,7 +276,17 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 			);
 		}
 		assert.ok(headerHtml.includes('Speed-to-Lead AI'));
-		assert.ok(headerHtml.includes('Book for Your Brokerage'));
+		assert.ok(headerHtml.includes('Book for your brokerage'));
+		assert.equal(
+			headerHtml.includes('<svg'),
+			false,
+			'Header must not contain decorative lightning-bolt SVG logo',
+		);
+		assert.equal(
+			headerHtml.includes('stl-btn-primary'),
+			false,
+			'Header CTA must be a secondary control, not a filled primary button',
+		);
 	});
 
 	it('contains zero em-dashes in rendered HTML, CSS, and bundled client script', () => {
@@ -299,7 +315,7 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 			assert.ok(text.includes(proof), `Missing product proof heading: ${proof}`);
 		}
 
-		assert.match(html, /href="#try-demo"[^>]*>[\s\S]*?Try the Live SMS Demo/i);
+		assert.match(html, /href="#try-demo"[^>]*>[\s\S]*?Try the live SMS demo/i);
 		assert.match(html, /id="brokerage-cta"/i);
 		assert.match(html, /id="confirm-mailto"[^>]*href="mailto:contact@trusslabs\.org/i);
 
@@ -314,12 +330,44 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 		assert.match(videoMatch[0], /src="\/media\/speed-to-lead-demo-16x9\.mp4"/i);
 	});
 
-	it('enforces TasteCheck anti-slop, broadsheet visual system, and accessibility rules', () => {
+	it('enforces gwevans/skills deslop-ui rules on the restored dark /speed-to-lead page', () => {
 		const html = readDistFile('speed-to-lead/index.html');
 		const css = collectPageCss(html);
 		const clientSrc = readFileSync(CLIENT_MODULE_PATH, 'utf8');
+		const bodyHtml = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || html;
+		const bodyText = normalizeText(bodyHtml);
 
-		// Anti-slop bans across HTML and CSS
+		// Reverted Brooklyn Architectural Broadsheet tokens/elements must be gone
+		for (
+			const reverted of [
+				'#f7f5f0',
+				'#181715',
+				'#a63a17',
+				'stl-ledger',
+				'stl-transcript',
+				'stl-sheet',
+				'stl-brokerage-band',
+				'stl-kicker',
+				'stl-masthead',
+				'stl-btn-ink',
+				'stl-colophon',
+				'confirm-eyebrow',
+				'Sample buyer SMS dispatch transcript',
+				'LIVE NOW',
+				'QUIET HOURS',
+			]
+		) {
+			assert.equal(html.includes(reverted), false, `HTML must not contain reverted token: ${reverted}`);
+			assert.equal(css.includes(reverted), false, `CSS must not contain reverted token: ${reverted}`);
+			assert.equal(
+				clientSrc.includes(reverted),
+				false,
+				`Client script must not contain reverted token: ${reverted}`,
+			);
+		}
+
+		// deslop-ui bans: gradients, blurs, glows, pulsing dots, left accent borders, all-caps, pills
+		const cssSrc = readFileSync(join(WWW_DIR, 'src', 'styles', 'speed-to-lead.css'), 'utf8');
 		for (
 			const slop of [
 				'radial-gradient',
@@ -327,12 +375,13 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 				'backdrop-blur',
 				'backdrop-filter',
 				'bg-gradient-to-',
-				'#2dd4bf',
-				'#0ea5e9',
+				'border-left:',
 				'rounded-full',
 				'rounded-2xl',
 				'rounded-3xl',
 				'stl-quiet-dot',
+				'text-transform:uppercase',
+				'text-transform: uppercase',
 				'Jane Doe',
 				'John Doe',
 				'jane@example.com',
@@ -341,33 +390,81 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 			assert.equal(html.includes(slop), false, `HTML must not contain slop tell: ${slop}`);
 			assert.equal(css.includes(slop), false, `CSS must not contain slop tell: ${slop}`);
 		}
+		assert.equal(
+			cssSrc.includes('box-shadow'),
+			false,
+			'Source speed-to-lead.css must not declare box-shadow glows or shadows',
+		);
+		const activeShadows = [...css.matchAll(/box-shadow\s*:\s*([^;}\n]+)/gi)]
+			.map((m) => m[1].trim().toLowerCase())
+			.filter((val) => val !== 'none');
+		assert.deepEqual(activeShadows, [], `Built CSS must not contain active box-shadow: ${activeShadows}`);
 
-		// Committed Brooklyn Architectural Broadsheet tokens & media queries
+		// No Tailwind uppercase class, zero-padded numbering, or visible separator characters
+		assert.equal(
+			/\bclass="[^"]*\buppercase\b[^"]*"/.test(bodyHtml),
+			false,
+			'Body HTML must not use uppercase all-caps utility class',
+		);
+		for (const padded of ['>01<', '>02<', '>03<']) {
+			assert.equal(
+				bodyHtml.includes(padded),
+				false,
+				`Body HTML must not use zero-padded numbering ${padded}`,
+			);
+		}
+		assert.equal(bodyText.includes('\u00b7'), false, 'Visible text must not contain middot separators');
+		assert.equal(bodyText.includes(' | '), false, 'Visible text must not contain pipe separators');
+		assert.equal(
+			bodyHtml.includes('&middot;'),
+			false,
+			'Body HTML must not contain &middot; separators',
+		);
+
+		// Restored dark palette and accessibility rules
 		for (
 			const token of [
-				'#f7f5f0',
-				'#181715',
-				'#a63a17',
-				'color-scheme:light',
-				'oklch(',
-				'tabular-nums',
+				'#060e16',
+				'#0c1622',
+				'#14b8a6',
+				'color-scheme:dark',
 				'prefers-reduced-motion',
-				'prefers-contrast:more',
 				'forced-colors:active',
 			]
 		) {
 			assert.ok(
 				css.toLowerCase().includes(token.toLowerCase()) ||
 					css.toLowerCase().replace(/\s+/g, '').includes(token.toLowerCase().replace(/\s+/g, '')),
-				`Built CSS missing broadsheet token/rule: ${token}`,
+				`Built CSS missing dark deslop-ui token/rule: ${token}`,
 			);
 		}
 
-		// Domain-native topology: static ruled SMS dispatch transcript + <ol> ledger + non-color badge
-		assert.match(html, /<aside\b[^>]*aria-label="Sample buyer SMS dispatch transcript"/i);
-		assert.match(html, /<ol\b[^>]*class="stl-ledger/i);
-		assert.match(html, /id="quiet-hours-badge"[^>]*>LIVE NOW</i);
-		assert.match(html, /id="quiet-hours-notice"/i);
+		// Hero primary CTA has no decorative arrow SVG
+		const heroCtaMatch = html.match(/<a\b[^>]*href="#try-demo"[^>]*class="stl-btn-primary[\s\S]*?<\/a>/i);
+		assert.ok(heroCtaMatch, 'Expected hero primary CTA');
+		assert.equal(heroCtaMatch[0].includes('<svg'), false, 'Hero primary CTA must not contain arrow SVG');
+
+		// Dark-themed Turnstile widget preserved from 6bde76a
+		const turnstileTag = html.match(/<div\b[^>]*id="turnstile-widget"[^>]*>/i)?.[0] || '';
+		assert.ok(turnstileTag, 'Expected #turnstile-widget');
+		assert.match(turnstileTag, /\bdata-turnstile-theme="dark"/i);
+
+		// Tooltip-based input hints (zero permanent visible <p> sublabels under #phone / #email)
+		for (const tipId of ['tip-phone', 'tip-email']) {
+			const tipMatch = html.match(new RegExp(`<span\\b[^>]*id="${tipId}"[^>]*role="tooltip"[^>]*>`, 'i'));
+			assert.ok(tipMatch, `Expected accessible tooltip #${tipId} with role="tooltip"`);
+		}
+		assert.equal(html.includes('id="phone-helper"'), false, 'Must not render permanent phone sublabel');
+		assert.equal(html.includes('id="email-helper"'), false, 'Must not render permanent email sublabel');
+
+		// Exception-only quiet-hours badge starts hidden in HTML and toggles in client script
+		const badgeTag = html.match(/<span\b[^>]*id="quiet-hours-badge"[^>]*>/i)?.[0] || '';
+		assert.ok(badgeTag, 'Expected #quiet-hours-badge');
+		assert.match(badgeTag, /\bhidden\b/i, '#quiet-hours-badge must start hidden during open hours');
+		assert.ok(clientSrc.includes('quietBadge.hidden = true'), 'Client must hide badge in open hours');
+		assert.ok(clientSrc.includes('quietBadge.hidden = false'), 'Client must show badge in quiet hours');
+		assert.ok(clientSrc.includes("'Quiet hours'"), 'Client must use sentence-case Quiet hours badge');
+		assert.ok(clientSrc.includes('clearFieldError'), 'Client must clear field errors on edit');
 
 		// Form accessibility: every form control has aria-describedby pointing to real DOM IDs
 		for (
@@ -398,9 +495,6 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 			}
 		}
 
-		// Client UX: updates quiet-hours badge and clears field errors as user edits
-		assert.ok(clientSrc.includes('quiet-hours-badge'), 'Client must update #quiet-hours-badge');
-		assert.ok(clientSrc.includes('clearFieldError'), 'Client must clear field errors on edit');
 		assert.match(css, /min-height:\s*44px/i, 'Controls must enforce >= 44px touch target height');
 	});
 

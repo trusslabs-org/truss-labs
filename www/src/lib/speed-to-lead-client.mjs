@@ -9,8 +9,8 @@ import { getQuietHoursStatus } from './quiet-hours.mjs';
 import { initTurnstileWidget } from './turnstile-client.mjs';
 
 const QUIET_HOURS_REFRESH_MS = 60_000;
-const DEFAULT_OPEN_BUTTON_LABEL = 'Start Live SMS Demo';
-const DEFAULT_QUIET_BUTTON_LABEL = 'Queue SMS Demo for 9:00 AM ET';
+const DEFAULT_OPEN_BUTTON_LABEL = 'Start live SMS demo';
+const DEFAULT_QUIET_BUTTON_LABEL = 'Queue SMS demo for 9:00 AM ET';
 const PHONE_VALIDATION_MESSAGE =
 	'Please enter a valid 10-digit US mobile number, 11-digit number starting with 1, or international number starting with +.';
 
@@ -90,7 +90,6 @@ export function initSpeedToLeadPage(options = {}) {
 	const turnstileNoticeEl = doc.getElementById('turnstile-notice');
 	const turnstileErrorEl = doc.getElementById('error-turnstile');
 
-	const confirmEyebrow = doc.getElementById('confirm-eyebrow');
 	const confirmHeading = doc.getElementById('confirm-heading');
 	const confirmBody = doc.getElementById('confirm-body');
 	const confirmName = doc.getElementById('confirm-name');
@@ -138,14 +137,21 @@ export function initSpeedToLeadPage(options = {}) {
 			quietNotice.setAttribute('data-state', currentStatus.state);
 		}
 		if (quietBadge) {
-			quietBadge.textContent = currentStatus.isBusinessHours ? 'LIVE NOW' : 'QUIET HOURS';
+			if (currentStatus.isBusinessHours) {
+				quietBadge.hidden = true;
+				quietBadge.textContent = '';
+			} else {
+				quietBadge.hidden = false;
+				quietBadge.textContent = 'Quiet hours';
+			}
 		}
 		if (quietTitle && quietBody) {
 			if (currentStatus.isBusinessHours) {
-				quietTitle.textContent =
-					'Open window: ' + currentStatus.currentTimeET + ' ET (9:00 AM to 8:00 PM ET)';
+				quietTitle.textContent = 'Live SMS hours: 9:00 AM to 8:00 PM ET';
 				quietBody.textContent =
-					'Submit now and our demo texts your phone right away (typically under 60 seconds).';
+					'Currently ' +
+					currentStatus.currentTimeET +
+					' ET. Submit now and our demo texts your phone right away (typically under 60 seconds).';
 			} else {
 				quietTitle.textContent =
 					'Quiet hours active: ' + currentStatus.currentTimeET + ' ET';
@@ -379,16 +385,6 @@ export function initSpeedToLeadPage(options = {}) {
 			now().toISOString();
 		const displayPhone = (typeof data.phoneE164 === 'string' && data.phoneE164) || phoneE164;
 		const replayed = data.replayed === true;
-
-		if (confirmEyebrow) {
-			if (replayed) {
-				confirmEyebrow.textContent = 'Already Received';
-			} else if (latestStatus.isBusinessHours) {
-				confirmEyebrow.textContent = 'Live SMS Sent';
-			} else {
-				confirmEyebrow.textContent = 'Demo Queued for 9:00 AM ET';
-			}
-		}
 
 		if (confirmHeading) {
 			if (replayed) {
