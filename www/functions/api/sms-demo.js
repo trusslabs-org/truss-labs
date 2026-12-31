@@ -1,4 +1,4 @@
-import { handleSmsDemoRequest } from "../../src/lib/sms-lead.mjs";
+import { handleSmsDemoRequest } from '../../src/lib/sms-lead.mjs';
 
 /**
  * Cloudflare Pages Function handler for POST /api/sms-demo.
@@ -7,7 +7,7 @@ import { handleSmsDemoRequest } from "../../src/lib/sms-lead.mjs";
  * @returns {Promise<Response>}
  */
 export async function onRequestPost(context) {
-  return handleSmsDemoRequest(context.request, context.env);
+	return handleSmsDemoRequest(context.request, context.env);
 }
 
 /**
@@ -17,5 +17,5 @@ export async function onRequestPost(context) {
  * @returns {Promise<Response>}
  */
 export async function onRequest(context) {
-  return handleSmsDemoRequest(context.request, context.env);
+	return handleSmsDemoRequest(context.request, context.env);
 }
