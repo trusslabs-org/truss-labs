@@ -435,7 +435,7 @@ export async function handleSmsDemoRequest(request, env, options = {}) {
 		return jsonResponse(
 			{
 				ok: false,
-				error: 'SMS demo service is not configured yet. Please email contact@trusslabs.org.',
+				error: 'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.',
 			},
 			503,
 		);

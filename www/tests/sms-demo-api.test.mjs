@@ -345,7 +345,12 @@ describe('handleSmsDemoRequest', () => {
 		const text = await res.text();
 		const body = JSON.parse(text);
 		assert.equal(body.ok, false);
-		assert.match(body.error, /contact@trusslabs\.org/);
+		assert.equal(
+			body.error,
+			'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.',
+		);
+		assert.equal(body.error.includes('Security verification is not configured'), false);
+		assert.equal(body.error.includes('SMS demo service is not configured yet'), false);
 		assertNoSecretLeak(text);
 	});
 

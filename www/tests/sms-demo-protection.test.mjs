@@ -306,6 +306,13 @@ describe('handleSmsDemoRequest Turnstile gate order', () => {
 		);
 		assert.equal(res.status, 503);
 		assert.equal(fetchCalls, 0);
+		const body = await res.json();
+		assert.equal(
+			body.error,
+			'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.',
+		);
+		assert.equal(body.error.includes('Security verification is not configured'), false);
+		assert.equal(body.error.includes('SMS demo service is not configured yet'), false);
 	});
 
 	it('rejects missing/malformed turnstileToken with 400 without calling siteverify or upstream', async () => {
@@ -700,7 +707,18 @@ describe('turnstile-client helper and built HTML integration', () => {
 		});
 		assert.equal(prodNotice.hidden, true);
 		assert.equal(prodErr.hidden, false);
-		assert.equal(prodCtrl.validateBeforeSubmit().ok, false);
+		assert.equal(
+			prodErr.textContent,
+			'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.',
+		);
+		assert.equal(prodErr.textContent.includes('Security verification is not configured'), false);
+		const submitResult = prodCtrl.validateBeforeSubmit();
+		assert.equal(submitResult.ok, false);
+		assert.equal(
+			submitResult.error,
+			'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.',
+		);
+		assert.equal(submitResult.error.includes('Security verification is not configured'), false);
 	});
 
 	it('renders public Turnstile containers on both built /sms-demo and /speed-to-lead pages', () => {
@@ -714,6 +732,29 @@ describe('turnstile-client helper and built HTML integration', () => {
 			assert.match(html, /id="turnstile-notice"/);
 			assert.match(html, /id="error-turnstile"/);
 			assert.equal(/type="password"/i.test(html), false, `${rel} must remain publicly accessible`);
+
+			const scriptSources = [html];
+			for (const match of html.matchAll(/<script\b[^>]*\bsrc="(\/[^"]+)"/gi)) {
+				const scriptPath = join(DIST_DIR, match[1].slice(1));
+				assert.equal(existsSync(scriptPath), true, `Missing built script: ${match[1]}`);
+				scriptSources.push(readFileSync(scriptPath, 'utf8'));
+			}
+			const combined = scriptSources.join('\n');
+			assert.equal(
+				combined.includes('The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.'),
+				true,
+				`${rel} must include the calmer paused fallback message`,
+			);
+			assert.equal(
+				combined.includes('Security verification is not configured'),
+				false,
+				`${rel} must not contain old unconfigured Turnstile copy`,
+			);
+			assert.equal(
+				combined.includes('SMS demo service is not configured yet'),
+				false,
+				`${rel} must not contain old unconfigured SMS demo copy`,
+			);
 		}
 
 		const stlHtml = readFileSync(join(DIST_DIR, 'speed-to-lead', 'index.html'), 'utf8');

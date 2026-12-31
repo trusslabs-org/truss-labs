@@ -8,6 +8,8 @@
 const TURNSTILE_SCRIPT_SRC =
 	'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const TURNSTILE_SCRIPT_ATTR = 'data-turnstile-api-script';
+const DEMO_PAUSED_MESSAGE =
+	'The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.';
 
 /**
  * @param {string} hostname
@@ -116,9 +118,7 @@ export function initTurnstileWidget(options) {
 			setError('');
 		} else {
 			setNotice('');
-			setError(
-				'Security verification is not configured on this site right now. Please email contact@trusslabs.org.',
-			);
+			setError(DEMO_PAUSED_MESSAGE);
 		}
 	} else if (doc && win) {
 		setNotice('');
@@ -171,8 +171,7 @@ export function initTurnstileWidget(options) {
 				if (isLocal) {
 					return { ok: true, token: '' };
 				}
-				const msg =
-					'Security verification is not configured on this site right now. Please email contact@trusslabs.org.';
+				const msg = DEMO_PAUSED_MESSAGE;
 				setError(msg);
 				return { ok: false, error: msg };
 			}

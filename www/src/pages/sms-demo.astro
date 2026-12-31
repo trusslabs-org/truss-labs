@@ -410,7 +410,7 @@ const turnstileSiteKey =
 				if (isLocalHost) {
 					setTurnstileNotice("Local dev mode: security verification widget is inactive because TURNSTILE_SITE_KEY is not set.");
 				} else {
-					setTurnstileError("Security verification is not configured on this site right now. Please email contact@trusslabs.org.");
+					setTurnstileError("The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.");
 				}
 			} else if (window.turnstile && typeof window.turnstile.render === "function") {
 				renderTurnstileWidget();
@@ -562,7 +562,7 @@ const turnstileSiteKey =
 				}
 
 				if (!turnstileSiteKey && !isLocalHost) {
-					const msg = "Security verification is not configured on this site right now. Please email contact@trusslabs.org.";
+					const msg = "The live SMS demo is temporarily paused. Email contact@trusslabs.org to request a walkthrough.";
 					setTurnstileError(msg);
 					problems.push(msg);
 				} else if (turnstileSiteKey && turnstileLoadFailed) {
