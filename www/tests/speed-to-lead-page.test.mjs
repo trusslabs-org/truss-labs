@@ -224,17 +224,35 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 
 		assert.match(
 			html,
-			/fonts\.googleapis\.com\/css2\?[^"]*Plus\+Jakarta\+Sans/i,
-			'Expected Plus Jakarta Sans font link',
+			/fonts\.googleapis\.com\/css2\?[^"]*family=Fraunces/i,
+			'Expected Fraunces display serif font link',
 		);
 		assert.match(
 			html,
-			/fonts\.googleapis\.com\/css2\?[^"]*family=Inter/i,
-			'Expected Inter font link',
+			/fonts\.googleapis\.com\/css2\?[^"]*Source\+Sans\+3/i,
+			'Expected Source Sans 3 body font link',
 		);
-		assert.ok(css.includes('Plus Jakarta Sans'), 'Expected Plus Jakarta Sans in built CSS');
+		assert.ok(css.includes('Fraunces'), 'Expected Fraunces in built CSS');
+		assert.ok(css.includes('Source Sans 3'), 'Expected Source Sans 3 in built CSS');
 
-		for (const forbidden of ['JetBrains Mono', 'font-mono', '--font-mono']) {
+		for (const forbiddenFontUrl of ['family=Inter', 'Plus+Jakarta+Sans', 'Space+Grotesk', 'JetBrains+Mono']) {
+			assert.equal(
+				html.includes(forbiddenFontUrl),
+				false,
+				`HTML must not load forbidden font ${forbiddenFontUrl}`,
+			);
+		}
+		for (
+			const forbidden of [
+				'JetBrains Mono',
+				'font-mono',
+				'--font-mono',
+				'Plus Jakarta Sans',
+				'Space Grotesk',
+				'"Inter"',
+				"'Inter'",
+			]
+		) {
 			assert.equal(html.includes(forbidden), false, `HTML must not contain ${forbidden}`);
 			assert.equal(css.includes(forbidden), false, `CSS must not contain ${forbidden}`);
 		}
@@ -275,7 +293,7 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 			const proof of [
 				'Sub-60s Response',
 				'Live Cal.com Slot Pulling',
-				'Built-In Compliance Guardrails',
+				'TCPA Compliance & Quiet Hours',
 			]
 		) {
 			assert.ok(text.includes(proof), `Missing product proof heading: ${proof}`);
@@ -294,6 +312,96 @@ describe('Dedicated real-estate /speed-to-lead route', () => {
 		assert.match(openTag, /\bposter="\/media\/speed-to-lead-demo-poster\.webp"/i);
 		assert.equal(/\bautoplay\b/i.test(openTag), false, 'Video must not autoplay');
 		assert.match(videoMatch[0], /src="\/media\/speed-to-lead-demo-16x9\.mp4"/i);
+	});
+
+	it('enforces TasteCheck anti-slop, broadsheet visual system, and accessibility rules', () => {
+		const html = readDistFile('speed-to-lead/index.html');
+		const css = collectPageCss(html);
+		const clientSrc = readFileSync(CLIENT_MODULE_PATH, 'utf8');
+
+		// Anti-slop bans across HTML and CSS
+		for (
+			const slop of [
+				'radial-gradient',
+				'linear-gradient',
+				'backdrop-blur',
+				'backdrop-filter',
+				'bg-gradient-to-',
+				'#2dd4bf',
+				'#0ea5e9',
+				'rounded-full',
+				'rounded-2xl',
+				'rounded-3xl',
+				'stl-quiet-dot',
+				'Jane Doe',
+				'John Doe',
+				'jane@example.com',
+			]
+		) {
+			assert.equal(html.includes(slop), false, `HTML must not contain slop tell: ${slop}`);
+			assert.equal(css.includes(slop), false, `CSS must not contain slop tell: ${slop}`);
+		}
+
+		// Committed Brooklyn Architectural Broadsheet tokens & media queries
+		for (
+			const token of [
+				'#f7f5f0',
+				'#181715',
+				'#a63a17',
+				'color-scheme:light',
+				'oklch(',
+				'tabular-nums',
+				'prefers-reduced-motion',
+				'prefers-contrast:more',
+				'forced-colors:active',
+			]
+		) {
+			assert.ok(
+				css.toLowerCase().includes(token.toLowerCase()) ||
+					css.toLowerCase().replace(/\s+/g, '').includes(token.toLowerCase().replace(/\s+/g, '')),
+				`Built CSS missing broadsheet token/rule: ${token}`,
+			);
+		}
+
+		// Domain-native topology: static ruled SMS dispatch transcript + <ol> ledger + non-color badge
+		assert.match(html, /<aside\b[^>]*aria-label="Sample buyer SMS dispatch transcript"/i);
+		assert.match(html, /<ol\b[^>]*class="stl-ledger/i);
+		assert.match(html, /id="quiet-hours-badge"[^>]*>LIVE NOW</i);
+		assert.match(html, /id="quiet-hours-notice"/i);
+
+		// Form accessibility: every form control has aria-describedby pointing to real DOM IDs
+		for (
+			const [fieldId, expectedErrorId] of [
+				['full-name', 'error-full-name'],
+				['phone', 'error-phone'],
+				['email', 'error-email'],
+				['listing-address', 'error-listing-address'],
+				['notes', 'error-notes'],
+				['sms-consent', 'error-sms-consent'],
+			]
+		) {
+			const tagMatch = html.match(new RegExp(`<(?:input|textarea)\\b[^>]*id="${fieldId}"[^>]*>`, 'i'));
+			assert.ok(tagMatch, `Expected control #${fieldId}`);
+			const descMatch = tagMatch[0].match(/\baria-describedby="([^"]+)"/i);
+			assert.ok(descMatch, `Control #${fieldId} must define aria-describedby`);
+			const refs = descMatch[1].trim().split(/\s+/);
+			assert.ok(
+				refs.includes(expectedErrorId),
+				`Control #${fieldId} aria-describedby must include ${expectedErrorId}`,
+			);
+			for (const refId of refs) {
+				assert.match(
+					html,
+					new RegExp(`\\bid="${refId}"`),
+					`Control #${fieldId} aria-describedby references missing #${refId}`,
+				);
+			}
+		}
+
+		// Client UX: updates quiet-hours badge and clears field errors as user edits
+		assert.ok(clientSrc.includes('quiet-hours-badge'), 'Client must update #quiet-hours-badge');
+		assert.ok(clientSrc.includes('clearFieldError'), 'Client must clear field errors on edit');
+		assert.match(css, /min-height:\s*44px/i, 'Controls must enforce >= 44px touch target height');
 	});
 
 	it('reduces form friction and places #quiet-hours-notice directly above #sms-submit-btn', () => {

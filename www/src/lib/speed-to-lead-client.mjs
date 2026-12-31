@@ -67,6 +67,7 @@ export function initSpeedToLeadPage(options = {}) {
 	const resetBtn = doc.getElementById('reset-demo-form');
 	const submitBtn = doc.getElementById('sms-submit-btn');
 	const quietNotice = doc.getElementById('quiet-hours-notice');
+	const quietBadge = doc.getElementById('quiet-hours-badge');
 	const quietTitle = doc.getElementById('quiet-hours-title');
 	const quietBody = doc.getElementById('quiet-hours-body');
 	const optionalDetails = doc.getElementById('optional-context-details');
@@ -124,16 +125,18 @@ export function initSpeedToLeadPage(options = {}) {
 		if (quietNotice) {
 			quietNotice.setAttribute('data-state', currentStatus.state);
 		}
+		if (quietBadge) {
+			quietBadge.textContent = currentStatus.isBusinessHours ? 'LIVE NOW' : 'QUIET HOURS';
+		}
 		if (quietTitle && quietBody) {
 			if (currentStatus.isBusinessHours) {
-				quietTitle.textContent = 'Live now (9:00 AM to 8:00 PM ET)';
+				quietTitle.textContent =
+					'Open window: ' + currentStatus.currentTimeET + ' ET (9:00 AM to 8:00 PM ET)';
 				quietBody.textContent =
-					'It is currently ' +
-					currentStatus.currentTimeET +
-					' ET. Submit now and our demo texts your phone right away (typically under 60 seconds).';
+					'Submit now and our demo texts your phone right away (typically under 60 seconds).';
 			} else {
 				quietTitle.textContent =
-					'Quiet hours active (currently ' + currentStatus.currentTimeET + ' ET)';
+					'Quiet hours active: ' + currentStatus.currentTimeET + ' ET';
 				quietBody.textContent =
 					'TCPA quiet hours run from 8:00 PM to 9:00 AM ET. Submitting now queues your demo text for ' +
 					currentStatus.nextSendLabel +
@@ -163,6 +166,26 @@ export function initSpeedToLeadPage(options = {}) {
 			if (!el) return;
 			el.removeAttribute('aria-invalid');
 		});
+	}
+
+	function clearFieldError(input, errEl) {
+		if (input) input.removeAttribute('aria-invalid');
+		if (errEl) {
+			errEl.hidden = true;
+			errEl.textContent = '';
+		}
+		const stillInvalid = [
+			nameInput,
+			phoneInput,
+			emailInput,
+			addressInput,
+			notesInput,
+			consentInput,
+		].some((el) => el && el.getAttribute('aria-invalid') === 'true');
+		if (!stillInvalid && !banner.hidden) {
+			banner.hidden = true;
+			banner.textContent = '';
+		}
 	}
 
 	function setFieldError(input, errEl, message) {
@@ -204,6 +227,23 @@ export function initSpeedToLeadPage(options = {}) {
 			}
 		}
 		return firstInvalid;
+	}
+
+	const fieldErrorPairs = [
+		[nameInput, nameErr, 'input'],
+		[phoneInput, phoneErr, 'input'],
+		[emailInput, emailErr, 'input'],
+		[addressInput, addressErr, 'input'],
+		[notesInput, notesErr, 'input'],
+		[consentInput, consentErr, 'change'],
+	];
+	for (const [input, errEl, eventName] of fieldErrorPairs) {
+		if (!input) continue;
+		input.addEventListener(eventName, () => {
+			if (input.getAttribute('aria-invalid') === 'true' || (errEl && !errEl.hidden)) {
+				clearFieldError(input, errEl);
+			}
+		});
 	}
 
 	form.addEventListener('input', () => {
@@ -332,7 +372,7 @@ export function initSpeedToLeadPage(options = {}) {
 					? 'Your live SMS demo is already on its way.'
 					: 'Your SMS demo is already queued for ' + latestStatus.nextSendLabel + '.';
 			} else if (latestStatus.isBusinessHours) {
-				confirmHeading.textContent = 'Check your phone: we just texted you!';
+				confirmHeading.textContent = 'Check your phone. Your demo text is on its way.';
 			} else {
 				confirmHeading.textContent = 'Demo queued for ' + latestStatus.nextSendLabel + '.';
 			}

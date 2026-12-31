@@ -20,32 +20,29 @@ const brokerageMailto =
 
 <SpeedToLeadLayout
 	title="Speed-to-Lead AI for Real Estate"
-	description="Reply to every new buyer lead in under 60 seconds, qualify by SMS, and book live Cal.com showings with built-in TCPA compliance. Try the live interactive demo on your own phone."
+	description="Reply to every new buyer lead in under 60 seconds, qualify by SMS, and book live Cal.com showings with TCPA quiet-hours compliance. Try the live interactive demo on your own phone."
 >
-	<div class="mx-auto max-w-6xl px-5 sm:px-8 pt-12 sm:pt-16 pb-12 space-y-20">
-		<!-- Hero -->
-		<section aria-labelledby="hero-heading" class="space-y-12">
-			<div class="mx-auto max-w-3xl text-center space-y-6">
-				<div class="stl-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
-					<span class="h-2 w-2 rounded-full bg-[#2dd4bf]" aria-hidden="true"></span>
+	<div class="mx-auto max-w-6xl px-5 sm:px-8 pt-10 sm:pt-14 pb-12 space-y-20">
+		<!-- Asymmetric Split Hero -->
+		<section aria-labelledby="hero-heading" class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+			<div class="lg:col-span-7 space-y-6 pt-1">
+				<p class="stl-kicker">
+					<span class="stl-kicker-rule" aria-hidden="true"></span>
 					For Real Estate Teams &amp; Brokerages
-				</div>
+				</p>
 
-				<h1
-					id="hero-heading"
-					class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-[#f8fafc]"
-				>
+				<h1 id="hero-heading" class="stl-hero-title">
 					Reply to every buyer lead in under 60 seconds.
 				</h1>
 
-				<p class="mx-auto max-w-2xl text-base sm:text-lg leading-relaxed text-[#cbd5e1]">
-					Speed-to-Lead AI texts new inquiries right away, qualifies budget, pre-approval, and timeline by SMS, and pulls live Cal.com openings so serious buyers book right from their phone.
+				<p class="stl-measure text-lg leading-relaxed text-[var(--stl-ink-secondary)]">
+					When a new inquiry lands from Zillow, Realtor.com, or your site, Speed-to-Lead AI sends a plain-text reply right away, asks about budget, pre-approval, and timeline, and offers open Cal.com showing times buyers can book in one reply.
 				</p>
 
-				<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-2">
+				<div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
 					<a
 						href="#try-demo"
-						class="stl-btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-base font-bold"
+						class="stl-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold no-underline"
 					>
 						Try the Live SMS Demo
 						<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -58,77 +55,147 @@ const brokerageMailto =
 					</a>
 					<a
 						href={brokerageMailto}
-						class="stl-btn-secondary inline-flex items-center justify-center rounded-xl px-7 py-4 text-base font-bold"
+						class="stl-btn-secondary inline-flex items-center justify-center px-6 py-3.5 text-base font-semibold no-underline"
 					>
 						Deploy for Your Brokerage
 					</a>
 				</div>
 			</div>
 
-			<!-- 3-pillar Product Proof Strip -->
-			<div class="grid gap-4 md:grid-cols-3">
-				<div class="stl-card-subtle rounded-2xl p-6 space-y-2.5">
-					<div class="flex items-center gap-3">
-						<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgba(45,212,191,0.14)] text-[#2dd4bf]" aria-hidden="true">
-							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-							</svg>
-						</span>
-						<h2 class="font-display text-base font-bold text-[#f8fafc]">Sub-60s Response</h2>
-					</div>
-					<p class="text-sm leading-relaxed text-[#94a3b8]">
-						Instant SMS reply to every new buyer lead so your team answers first while interest is highest.
-					</p>
+			<!-- Static Ruled SMS Dispatch Transcript -->
+			<aside
+				aria-label="Sample buyer SMS dispatch transcript"
+				class="lg:col-span-5 stl-transcript overflow-hidden"
+			>
+				<div class="stl-transcript-head flex items-center justify-between gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--stl-ink-secondary)]">
+					<span>Sample SMS Dispatch</span>
+					<span class="stl-tabular text-[var(--stl-ink-muted)]">142 Court St</span>
 				</div>
 
-				<div class="stl-card-subtle rounded-2xl p-6 space-y-2.5">
-					<div class="flex items-center gap-3">
-						<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgba(14,165,233,0.16)] text-[#38bdf8]" aria-hidden="true">
-							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-								<line x1="16" y1="2" x2="16" y2="6" />
-								<line x1="8" y1="2" x2="8" y2="6" />
-								<line x1="3" y1="10" x2="21" y2="10" />
-							</svg>
-						</span>
-						<h2 class="font-display text-base font-bold text-[#f8fafc]">Live Cal.com Slot Pulling</h2>
-					</div>
-					<p class="text-sm leading-relaxed text-[#94a3b8]">
-						Qualifies budget, pre-approval, and timeline, then texts numbered real-time open slots for a 1-tap reply.
-					</p>
-				</div>
+				<ol class="m-0 list-none p-0 text-sm leading-relaxed">
+					<li class="stl-transcript-row grid grid-cols-[3.5rem_1fr] gap-3 px-5 py-3.5">
+						<span class="stl-tabular text-xs font-semibold text-[var(--stl-ink-muted)] pt-0.5">00:00</span>
+						<div class="space-y-0.5">
+							<p class="text-xs font-bold uppercase tracking-[0.05em] text-[var(--stl-ink-secondary)]">Portal Inquiry</p>
+							<p class="text-[var(--stl-ink)]">New buyer request received for 142 Court St, Brooklyn.</p>
+						</div>
+					</li>
 
-				<div class="stl-card-subtle rounded-2xl p-6 space-y-2.5">
-					<div class="flex items-center gap-3">
-						<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgba(52,211,153,0.14)] text-[#34d399]" aria-hidden="true">
-							<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-								<path d="M9 12l2 2 4-4" />
-							</svg>
-						</span>
-						<h2 class="font-display text-base font-bold text-[#f8fafc]">Built-In Compliance Guardrails</h2>
-					</div>
-					<p class="text-sm leading-relaxed text-[#94a3b8]">
-						Enforces TCPA 9:00 AM to 8:00 PM ET quiet hours, explicit opt-in logging, and instant STOP/HELP handling.
-					</p>
-				</div>
-			</div>
+					<li class="stl-transcript-row grid grid-cols-[3.5rem_1fr] gap-3 px-5 py-3.5">
+						<span class="stl-tabular text-xs font-semibold text-[var(--stl-accent)] pt-0.5">00:14</span>
+						<div class="space-y-0.5">
+							<p class="text-xs font-bold uppercase tracking-[0.05em] text-[var(--stl-accent)]">Truss Labs Demo Realty</p>
+							<p class="text-[var(--stl-ink)]">
+								Hi Maya, thanks for asking about 142 Court St. Are you pre-approved, and what move-in window are you targeting?
+							</p>
+						</div>
+					</li>
+
+					<li class="stl-transcript-row grid grid-cols-[3.5rem_1fr] gap-3 px-5 py-3.5">
+						<span class="stl-tabular text-xs font-semibold text-[var(--stl-ink-muted)] pt-0.5">00:42</span>
+						<div class="space-y-0.5">
+							<p class="text-xs font-bold uppercase tracking-[0.05em] text-[var(--stl-ink-secondary)]">Buyer</p>
+							<p class="text-[var(--stl-ink)]">Pre-approved up to $925k. Hoping to tour Saturday morning or Sunday afternoon.</p>
+						</div>
+					</li>
+
+					<li class="stl-transcript-row grid grid-cols-[3.5rem_1fr] gap-3 px-5 py-3.5">
+						<span class="stl-tabular text-xs font-semibold text-[var(--stl-accent)] pt-0.5">01:08</span>
+						<div class="space-y-1">
+							<p class="text-xs font-bold uppercase tracking-[0.05em] text-[var(--stl-accent)]">Live Cal.com Slots</p>
+							<p class="text-[var(--stl-ink)]">
+								Reply with a number to book:
+								<span class="stl-tabular block font-medium text-[var(--stl-ink)]">1) Sat 10:30 AM</span>
+								<span class="stl-tabular block font-medium text-[var(--stl-ink)]">2) Sat 11:15 AM</span>
+								<span class="stl-tabular block font-medium text-[var(--stl-ink)]">3) Sun 2:00 PM</span>
+							</p>
+						</div>
+					</li>
+
+					<li class="stl-transcript-row grid grid-cols-[3.5rem_1fr] gap-3 px-5 py-3 bg-[var(--stl-open-bg)]">
+						<span class="stl-tabular text-xs font-semibold text-[var(--stl-open-ink)] pt-0.5">01:19</span>
+						<p class="text-xs font-semibold text-[var(--stl-open-ink)]">
+							Buyer replied <span class="stl-tabular">2</span>. Showing booked for Sat 11:15 AM and invite sent.
+						</p>
+					</li>
+				</ol>
+			</aside>
 		</section>
 
-		<!-- 60-Second Walkthrough Video -->
-		<section id="walkthrough" aria-labelledby="walkthrough-heading" class="scroll-mt-24 space-y-5">
-			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-				<div class="space-y-1.5">
-					<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Product Walkthrough</p>
-					<h2 id="walkthrough-heading" class="font-display text-2xl sm:text-3xl font-bold text-[#f8fafc]">
-						See a buyer conversation from first text to booked call
+		<!-- Ruled Specification Ledger -->
+		<section aria-label="Core capabilities">
+			<ol class="stl-ledger m-0 list-none p-0">
+				<li class="stl-ledger-row grid gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8">
+					<span class="stl-ledger-ordinal md:col-span-1">01</span>
+					<h2 class="font-display text-xl font-semibold md:col-span-4 text-[var(--stl-ink)]">
+						Sub-60s Response
+					</h2>
+					<p class="stl-measure text-base text-[var(--stl-ink-secondary)] md:col-span-7">
+						Sends a first SMS reply to every new buyer inquiry before another brokerage picks up the phone.
+					</p>
+				</li>
+
+				<li class="stl-ledger-row grid gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8">
+					<span class="stl-ledger-ordinal md:col-span-1">02</span>
+					<h2 class="font-display text-xl font-semibold md:col-span-4 text-[var(--stl-ink)]">
+						Live Cal.com Slot Pulling
+					</h2>
+					<p class="stl-measure text-base text-[var(--stl-ink-secondary)] md:col-span-7">
+						Qualifies budget, pre-approval, and timeline, then texts numbered open times for a one-reply booking.
+					</p>
+				</li>
+
+				<li class="stl-ledger-row grid gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8">
+					<span class="stl-ledger-ordinal md:col-span-1">03</span>
+					<h2 class="font-display text-xl font-semibold md:col-span-4 text-[var(--stl-ink)]">
+						TCPA Compliance &amp; Quiet Hours
+					</h2>
+					<p class="stl-measure text-base text-[var(--stl-ink-secondary)] md:col-span-7">
+						Enforces 9:00 AM to 8:00 PM ET quiet hours, logs explicit opt-in timestamps, and handles STOP and HELP replies automatically.
+					</p>
+				</li>
+			</ol>
+		</section>
+
+		<!-- Asymmetric 12-Col Walkthrough Video Spread -->
+		<section
+			id="walkthrough"
+			aria-labelledby="walkthrough-heading"
+			class="scroll-mt-24 grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
+		>
+			<div class="lg:col-span-4 space-y-5">
+				<div class="space-y-2.5">
+					<p class="stl-kicker">
+						<span class="stl-kicker-rule" aria-hidden="true"></span>
+						Product Walkthrough
+					</p>
+					<h2 id="walkthrough-heading" class="stl-section-title">
+						From first text to booked showing in one minute.
 					</h2>
 				</div>
-				<span class="text-sm text-[#94a3b8] shrink-0">60 seconds · Audio + synced captions</span>
+
+				<p class="stl-tabular text-sm font-semibold text-[var(--stl-ink-muted)]">
+					01:00 &middot; Audio &amp; synced captions
+				</p>
+
+				<ol class="m-0 list-none border-t border-[var(--stl-rule-strong)] p-0 text-sm">
+					<li class="flex gap-3 border-b border-[var(--stl-rule)] py-3">
+						<span class="stl-tabular font-semibold text-[var(--stl-accent)] shrink-0">00:00</span>
+						<span class="text-[var(--stl-ink-secondary)]">New buyer inquiry triggers an instant SMS greeting.</span>
+					</li>
+					<li class="flex gap-3 border-b border-[var(--stl-rule)] py-3">
+						<span class="stl-tabular font-semibold text-[var(--stl-accent)] shrink-0">00:22</span>
+						<span class="text-[var(--stl-ink-secondary)]">Assistant gathers budget, pre-approval, and timeline.</span>
+					</li>
+					<li class="flex gap-3 border-b border-[var(--stl-rule)] py-3">
+						<span class="stl-tabular font-semibold text-[var(--stl-accent)] shrink-0">00:44</span>
+						<span class="text-[var(--stl-ink-secondary)]">Live Cal.com slots arrive and confirm with one reply.</span>
+					</li>
+				</ol>
 			</div>
 
-			<figure class="stl-card rounded-2xl p-3 sm:p-5 space-y-3">
-				<div class="relative w-full aspect-video overflow-hidden rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#060e16]">
+			<figure class="lg:col-span-8 m-0 space-y-3">
+				<div class="stl-video-frame relative w-full aspect-video">
 					<video
 						id="speed-to-lead-demo-video"
 						controls
@@ -136,87 +203,88 @@ const brokerageMailto =
 						preload="metadata"
 						poster="/media/speed-to-lead-demo-poster.webp"
 						aria-label="60-second Speed-to-Lead AI SMS product demo walkthrough"
-						class="block h-full w-full object-contain bg-[#060e16]"
+						class="block h-full w-full object-contain bg-[#181715]"
 					>
 						<source src="/media/speed-to-lead-demo-16x9.mp4" type="video/mp4" />
 						Your browser does not support HTML5 video.
-						<a href="/media/speed-to-lead-demo-16x9.mp4" class="text-[#5eead4] underline">
+						<a href="/media/speed-to-lead-demo-16x9.mp4" class="underline text-[#f7f5f0]">
 							Download the 60-second demo video (MP4)
 						</a>.
 					</video>
 				</div>
-				<figcaption class="px-1 text-sm text-[#94a3b8]">
-					Watch the 60-second walkthrough, then test it live on your own phone below.
+				<figcaption class="text-sm text-[var(--stl-ink-muted)]">
+					Watch the 60-second walkthrough, then test the live SMS flow on your own phone below.
 				</figcaption>
 			</figure>
 		</section>
 
-		<!-- Live Interactive SMS Sandbox -->
-		<section id="try-demo" aria-labelledby="optin-form-heading" class="scroll-mt-24 grid gap-10 lg:grid-cols-12 lg:items-start">
-			<!-- Left column: concise 3-step guide -->
-			<div class="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+		<!-- Split-Desk Live Interactive SMS Sandbox -->
+		<section
+			id="try-demo"
+			aria-labelledby="optin-form-heading"
+			class="scroll-mt-24 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12"
+		>
+			<!-- Left 5 cols (sticky editorial guide) -->
+			<div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
 				<div class="space-y-3">
-					<div class="stl-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em]">
+					<p class="stl-kicker">
+						<span class="stl-kicker-rule" aria-hidden="true"></span>
 						Interactive Sandbox
-					</div>
-					<h2 id="optin-form-heading" class="font-display text-3xl font-bold leading-tight text-[#f8fafc]">
+					</p>
+					<h2 id="optin-form-heading" class="stl-section-title">
 						Test the live SMS flow on your own phone.
 					</h2>
-					<p class="text-base leading-relaxed text-[#cbd5e1]">
-						Play the role of a new buyer inquiry. Our demo team (<strong class="font-semibold text-[#f8fafc]">Truss Labs Demo Realty</strong>) texts your mobile number so you can reply naturally and book a sample showing slot.
+					<p class="stl-measure text-base text-[var(--stl-ink-secondary)]">
+						Step in as a new buyer inquiry. Our demo team (<strong class="font-semibold text-[var(--stl-ink)]">Truss Labs Demo Realty</strong>) texts your mobile number so you can reply naturally and book a sample showing slot.
 					</p>
 				</div>
 
-				<ol class="space-y-4">
-					<li class="stl-card-subtle flex items-start gap-4 rounded-2xl p-4">
-						<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgba(45,212,191,0.16)] text-sm font-bold text-[#5eead4]">
-							1
-						</span>
-						<div class="space-y-1">
-							<h3 class="font-display text-sm font-bold text-[#f8fafc]">Submit your info &amp; opt in</h3>
-							<p class="text-sm leading-relaxed text-[#94a3b8]">
-								Just name, mobile number, and email. SMS consent stays unchecked until you choose to opt in.
+				<ol class="stl-step-list m-0 list-none p-0">
+					<li class="stl-step-item grid grid-cols-[2.5rem_1fr] gap-3 py-4">
+						<span class="stl-tabular font-display text-lg font-medium text-[var(--stl-accent)] leading-snug">01</span>
+						<div class="space-y-0.5">
+							<h3 class="font-sans text-sm font-bold text-[var(--stl-ink)]">Submit your info &amp; opt in</h3>
+							<p class="text-sm text-[var(--stl-ink-secondary)]">
+								Name, mobile number, and email only. SMS consent stays unchecked until you opt in.
 							</p>
 						</div>
 					</li>
-					<li class="stl-card-subtle flex items-start gap-4 rounded-2xl p-4">
-						<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgba(14,165,233,0.18)] text-sm font-bold text-[#38bdf8]">
-							2
-						</span>
-						<div class="space-y-1">
-							<h3 class="font-display text-sm font-bold text-[#f8fafc]">Reply like a homebuyer</h3>
-							<p class="text-sm leading-relaxed text-[#94a3b8]">
+					<li class="stl-step-item grid grid-cols-[2.5rem_1fr] gap-3 py-4">
+						<span class="stl-tabular font-display text-lg font-medium text-[var(--stl-accent)] leading-snug">02</span>
+						<div class="space-y-0.5">
+							<h3 class="font-sans text-sm font-bold text-[var(--stl-ink)]">Reply like a homebuyer</h3>
+							<p class="text-sm text-[var(--stl-ink-secondary)]">
 								Share a sample budget, pre-approval status, and timeline in a normal text thread.
 							</p>
 						</div>
 					</li>
-					<li class="stl-card-subtle flex items-start gap-4 rounded-2xl p-4">
-						<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgba(52,211,153,0.16)] text-sm font-bold text-[#34d399]">
-							3
-						</span>
-						<div class="space-y-1">
-							<h3 class="font-display text-sm font-bold text-[#f8fafc]">Pick a live calendar slot</h3>
-							<p class="text-sm leading-relaxed text-[#94a3b8]">
-								Reply 1, 2, or 3 to reserve a sample showing time and receive a calendar invite by email.
+					<li class="stl-step-item grid grid-cols-[2.5rem_1fr] gap-3 py-4">
+						<span class="stl-tabular font-display text-lg font-medium text-[var(--stl-accent)] leading-snug">03</span>
+						<div class="space-y-0.5">
+							<h3 class="font-sans text-sm font-bold text-[var(--stl-ink)]">Pick a live calendar slot</h3>
+							<p class="text-sm text-[var(--stl-ink-secondary)]">
+								Reply 1, 2, or 3 to hold a sample showing time and receive a calendar invite by email.
 							</p>
 						</div>
 					</li>
 				</ol>
 
-				<p class="text-xs leading-relaxed text-[#94a3b8]">
-					Prefer not to receive a text? Reach our team directly at{' '}
-					<a href="mailto:contact@trusslabs.org" class="font-medium text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-4">
+				<p class="text-sm text-[var(--stl-ink-muted)]">
+					Prefer email over SMS? Write to{' '}
+					<a href="mailto:contact@trusslabs.org" class="stl-link">
 						contact@trusslabs.org
 					</a>.
 				</p>
 			</div>
 
-			<!-- Right column: streamlined form card -->
-			<div class="lg:col-span-7 stl-card rounded-2xl p-6 sm:p-8 space-y-6">
-				<div class="space-y-1.5 border-b border-[rgba(148,163,184,0.16)] pb-5">
-					<h3 class="font-display text-xl font-bold text-[#f8fafc]">Start your live demo text</h3>
-					<p class="text-sm text-[#94a3b8]">
-						Fields marked <span class="text-[#2dd4bf] font-semibold">*</span> are required. Consent is never required as a condition of purchase.
+			<!-- Right 7 cols (warm-white form sheet) -->
+			<div class="lg:col-span-7 stl-sheet p-6 sm:p-8 space-y-6">
+				<div class="space-y-1.5 border-b border-[var(--stl-rule)] pb-5">
+					<h3 class="font-display text-2xl font-semibold text-[var(--stl-ink)]">
+						Start your live demo text
+					</h3>
+					<p class="text-sm text-[var(--stl-ink-muted)]">
+						Fields marked <span class="font-bold text-[var(--stl-accent)]">*</span> are required. Consent is never required as a condition of purchase.
 					</p>
 				</div>
 
@@ -225,13 +293,13 @@ const brokerageMailto =
 					role="alert"
 					aria-live="polite"
 					hidden
-					class="rounded-xl border border-[rgba(248,113,113,0.55)] bg-[rgba(239,68,68,0.12)] px-4 py-3 text-sm text-[#fecaca]"
+					class="stl-error-banner px-4 py-3 text-sm font-medium"
 				></div>
 
 				<form id="sms-demo-form" novalidate class="space-y-5">
 					<div class="space-y-1.5">
-						<label for="full-name" class="block text-sm font-semibold text-[#f8fafc]">
-							Full Name <span class="text-[#2dd4bf]" aria-hidden="true">*</span>
+						<label for="full-name" class="block text-sm font-semibold text-[var(--stl-ink)]">
+							Full Name <span class="text-[var(--stl-accent)]" aria-hidden="true">*</span>
 						</label>
 						<input
 							id="full-name"
@@ -239,15 +307,16 @@ const brokerageMailto =
 							type="text"
 							required
 							autocomplete="name"
-							placeholder="Jane Doe"
-							class="stl-input w-full rounded-xl px-4 py-3 text-base"
+							placeholder="Maya Alvarez"
+							aria-describedby="error-full-name"
+							class="stl-input w-full px-3.5 py-2.5 text-base"
 						/>
-						<p id="error-full-name" class="text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+						<p id="error-full-name" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 					</div>
 
 					<div class="space-y-1.5">
-						<label for="phone" class="block text-sm font-semibold text-[#f8fafc]">
-							Mobile Phone Number <span class="text-[#2dd4bf]" aria-hidden="true">*</span>
+						<label for="phone" class="block text-sm font-semibold text-[var(--stl-ink)]">
+							Mobile Phone Number <span class="text-[var(--stl-accent)]" aria-hidden="true">*</span>
 						</label>
 						<input
 							id="phone"
@@ -257,17 +326,18 @@ const brokerageMailto =
 							autocomplete="tel"
 							inputmode="tel"
 							placeholder="(555) 234-5678"
-							class="stl-input w-full rounded-xl px-4 py-3 text-base"
+							aria-describedby="phone-helper error-phone"
+							class="stl-input w-full px-3.5 py-2.5 text-base"
 						/>
-						<p class="text-xs leading-relaxed text-[#94a3b8]">
+						<p id="phone-helper" class="text-xs leading-relaxed text-[var(--stl-ink-muted)]">
 							US mobile number, for example 555-234-5678. International numbers with a + country code also work.
 						</p>
-						<p id="error-phone" class="text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+						<p id="error-phone" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 					</div>
 
 					<div class="space-y-1.5">
-						<label for="email" class="block text-sm font-semibold text-[#f8fafc]">
-							Email Address <span class="text-[#2dd4bf]" aria-hidden="true">*</span>
+						<label for="email" class="block text-sm font-semibold text-[var(--stl-ink)]">
+							Email Address <span class="text-[var(--stl-accent)]" aria-hidden="true">*</span>
 						</label>
 						<input
 							id="email"
@@ -275,24 +345,22 @@ const brokerageMailto =
 							type="email"
 							required
 							autocomplete="email"
-							placeholder="jane@example.com"
-							class="stl-input w-full rounded-xl px-4 py-3 text-base"
+							placeholder="maya@alvarezrealty.com"
+							aria-describedby="email-helper error-email"
+							class="stl-input w-full px-3.5 py-2.5 text-base"
 						/>
-						<p class="text-xs leading-relaxed text-[#94a3b8]">
+						<p id="email-helper" class="text-xs leading-relaxed text-[var(--stl-ink-muted)]">
 							Used to send your sample calendar invite when you book a showing time in the demo.
 						</p>
-						<p id="error-email" class="text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+						<p id="error-email" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 					</div>
 
 					<!-- Collapsed optional buyer context -->
-					<details
-						id="optional-context-details"
-						class="stl-details rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#07111b]/65"
-					>
-						<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#cbd5e1] hover:text-[#f8fafc] transition-colors">
+					<details id="optional-context-details" class="stl-details">
+						<summary class="stl-details-summary flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold text-[var(--stl-ink)]">
 							<span>Customize sample property &amp; buyer notes (optional)</span>
 							<svg
-								class="stl-details-chevron h-4 w-4 shrink-0 text-[#94a3b8] transition-transform duration-150"
+								class="stl-details-chevron h-4 w-4 shrink-0 text-[var(--stl-ink-muted)] transition-transform duration-150"
 								viewBox="0 0 20 20"
 								fill="currentColor"
 								aria-hidden="true"
@@ -304,9 +372,9 @@ const brokerageMailto =
 								/>
 							</svg>
 						</summary>
-						<div class="space-y-4 border-t border-[rgba(148,163,184,0.14)] px-4 py-4">
+						<div class="space-y-4 border-t border-[var(--stl-rule)] px-4 py-4">
 							<div class="space-y-1.5">
-								<label for="listing-address" class="block text-sm font-medium text-[#f8fafc]">
+								<label for="listing-address" class="block text-sm font-semibold text-[var(--stl-ink)]">
 									Property Address (optional)
 								</label>
 								<input
@@ -315,13 +383,17 @@ const brokerageMailto =
 									type="text"
 									autocomplete="street-address"
 									placeholder="e.g. 142 Court St (referenced in your demo text)"
-									class="stl-input w-full rounded-xl px-4 py-2.5 text-sm"
+									aria-describedby="listing-address-helper error-listing-address"
+									class="stl-input w-full px-3.5 py-2.5 text-sm"
 								/>
-								<p id="error-listing-address" class="text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+								<p id="listing-address-helper" class="text-xs text-[var(--stl-ink-muted)]">
+									Leave blank to use our sample Brooklyn listing.
+								</p>
+								<p id="error-listing-address" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 							</div>
 
 							<div class="space-y-1.5">
-								<label for="notes" class="block text-sm font-medium text-[#f8fafc]">
+								<label for="notes" class="block text-sm font-semibold text-[var(--stl-ink)]">
 									Optional Notes
 								</label>
 								<textarea
@@ -329,38 +401,45 @@ const brokerageMailto =
 									name="notes"
 									rows="3"
 									placeholder="Sample buyer timeline, budget, or questions for the demo."
-									class="stl-input w-full rounded-xl px-4 py-2.5 text-sm"
+									aria-describedby="notes-helper error-notes"
+									class="stl-input w-full px-3.5 py-2.5 text-sm"
 								></textarea>
-								<p id="error-notes" class="text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+								<p id="notes-helper" class="text-xs text-[var(--stl-ink-muted)]">
+									Included as context on your simulated inquiry.
+								</p>
+								<p id="error-notes" class="stl-error-text text-xs font-semibold" aria-live="polite" hidden></p>
 							</div>
 						</div>
 					</details>
 
 					<!-- Verbatim A2P 10DLC / TCPA consent block -->
-					<div class="rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#07111b]/85 p-4 space-y-3">
+					<div class="stl-consent-box p-4 space-y-2.5">
 						<div class="flex items-start gap-3">
-							<input
-								id="sms-consent"
-								name="smsConsent"
-								type="checkbox"
-								required
-								class="mt-1 h-4 w-4 shrink-0 rounded accent-[#2dd4bf] cursor-pointer"
-							/>
-							<label for="sms-consent" class="text-xs leading-relaxed text-[#e2e8f0] cursor-pointer">
+							<label for="sms-consent" class="inline-flex min-h-[44px] min-w-[44px] -ml-2 -mt-2 items-center justify-center shrink-0 cursor-pointer">
+								<input
+									id="sms-consent"
+									name="smsConsent"
+									type="checkbox"
+									required
+									aria-describedby="sms-consent-details error-sms-consent"
+									class="stl-checkbox cursor-pointer"
+								/>
+							</label>
+							<label for="sms-consent" class="text-xs leading-relaxed text-[var(--stl-ink)] cursor-pointer pt-1">
 								I agree to receive conversational SMS messages from Truss Labs Inc. for real estate inquiry follow-up, live product demos, and appointment scheduling. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.
 							</label>
 						</div>
-						<p class="pl-7 text-xs leading-relaxed text-[#94a3b8]">
+						<p id="sms-consent-details" class="pl-9 text-xs leading-relaxed text-[var(--stl-ink-muted)]">
 							By opting in, you acknowledge our{' '}
-							<a href="/privacy" class="text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-2">
+							<a href="/privacy" class="stl-link">
 								Privacy Policy
 							</a>{' '}
 							and{' '}
-							<a href="/terms" class="text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-2">
+							<a href="/terms" class="stl-link">
 								Terms of Service
 							</a>. SMS consent is not required as a condition of purchase.
 						</p>
-						<p id="error-sms-consent" class="pl-7 text-xs font-medium text-[#fca5a5]" aria-live="polite" hidden></p>
+						<p id="error-sms-consent" class="stl-error-text pl-9 text-xs font-semibold" aria-live="polite" hidden></p>
 					</div>
 
 					<!-- Dynamic TCPA Quiet-Hours Notice directly above submit button -->
@@ -369,23 +448,23 @@ const brokerageMailto =
 						data-state="open"
 						role="status"
 						aria-live="polite"
-						class="stl-quiet-banner flex items-start gap-3 rounded-xl px-4 py-3.5 text-sm"
+						class="stl-quiet-banner px-4 py-3.5 text-sm"
 					>
-						<span class="stl-quiet-dot mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span>
-						<div class="space-y-0.5 leading-relaxed">
-							<p id="quiet-hours-title" class="stl-quiet-title font-semibold text-sm">
+						<div class="flex flex-wrap items-center gap-2.5">
+							<span id="quiet-hours-badge" class="stl-quiet-badge">LIVE NOW</span>
+							<p id="quiet-hours-title" class="stl-quiet-title text-sm font-semibold">
 								Live SMS hours: 9:00 AM to 8:00 PM ET
 							</p>
-							<p id="quiet-hours-body" class="text-xs opacity-90">
-								We text you right away during business hours (9:00 AM to 8:00 PM ET). Outside those hours, your demo is queued for 9:00 AM ET to respect TCPA quiet hours.
-							</p>
 						</div>
+						<p id="quiet-hours-body" class="mt-1.5 text-xs leading-relaxed text-[var(--stl-ink-secondary)]">
+							We text you right away during business hours (9:00 AM to 8:00 PM ET). Outside those hours, your demo is queued for 9:00 AM ET to respect TCPA quiet hours.
+						</p>
 					</div>
 
 					<button
 						id="sms-submit-btn"
 						type="submit"
-						class="stl-btn-primary w-full rounded-xl px-6 py-4 text-base font-bold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+						class="stl-btn-primary w-full px-6 py-3.5 text-base font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
 					>
 						Start Live SMS Demo
 					</button>
@@ -396,44 +475,44 @@ const brokerageMailto =
 					id="form-confirmation"
 					aria-live="polite"
 					hidden
-					class="scroll-mt-24 space-y-6 rounded-2xl border border-[rgba(45,212,191,0.45)] bg-[rgba(20,184,166,0.08)] p-6"
+					class="stl-confirmation scroll-mt-24 space-y-6 p-6"
 				>
 					<div class="space-y-2">
-						<p id="confirm-eyebrow" class="text-xs font-bold uppercase tracking-[0.08em] text-[#5eead4]">
+						<p id="confirm-eyebrow" class="text-xs font-bold uppercase tracking-[0.09em] text-[var(--stl-open-ink)]">
 							Live SMS Sent
 						</p>
-						<h4 id="confirm-heading" class="font-display text-xl font-bold text-[#f8fafc]">
-							Check your phone: we just texted you!
+						<h4 id="confirm-heading" class="font-display text-2xl font-semibold text-[var(--stl-ink)]">
+							Check your phone. Your demo text is on its way.
 						</h4>
-						<p id="confirm-body" class="text-sm leading-relaxed text-[#cbd5e1]">
+						<p id="confirm-body" class="text-sm leading-relaxed text-[var(--stl-ink-secondary)]">
 							Your explicit opt-in has been recorded. Truss Labs Demo Realty is texting you now as a simulated homebuyer inquiry. Reply to the text to qualify and book a sample showing time live. Need help? Email contact@trusslabs.org.
 						</p>
 					</div>
 
-					<dl class="grid gap-4 sm:grid-cols-2 rounded-xl border border-[rgba(148,163,184,0.18)] bg-[#07111b]/85 p-4 text-sm">
+					<dl class="stl-confirmation-dl grid gap-4 p-4 text-sm sm:grid-cols-2">
 						<div>
-							<dt class="text-xs font-medium text-[#94a3b8]">Full Name</dt>
-							<dd id="confirm-name" class="mt-0.5 font-semibold text-[#f8fafc]"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">Full Name</dt>
+							<dd id="confirm-name" class="mt-0.5 font-semibold text-[var(--stl-ink)]"></dd>
 						</div>
 						<div>
-							<dt class="text-xs font-medium text-[#94a3b8]">Mobile Phone</dt>
-							<dd id="confirm-phone" class="mt-0.5 font-semibold text-[#f8fafc]"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">Mobile Phone</dt>
+							<dd id="confirm-phone" class="stl-tabular mt-0.5 font-semibold text-[var(--stl-ink)]"></dd>
 						</div>
 						<div>
-							<dt class="text-xs font-medium text-[#94a3b8]">Email</dt>
-							<dd id="confirm-email" class="mt-0.5 font-semibold text-[#f8fafc] break-all"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">Email</dt>
+							<dd id="confirm-email" class="mt-0.5 font-semibold text-[var(--stl-ink)] break-all"></dd>
 						</div>
 						<div>
-							<dt class="text-xs font-medium text-[#94a3b8]">SMS Consent Recorded</dt>
-							<dd id="confirm-consent" class="mt-0.5 font-semibold text-[#f8fafc]"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">SMS Consent Recorded</dt>
+							<dd id="confirm-consent" class="stl-tabular mt-0.5 font-semibold text-[var(--stl-ink)]"></dd>
 						</div>
 						<div class="sm:col-span-2" id="confirm-address-wrap" hidden>
-							<dt class="text-xs font-medium text-[#94a3b8]">Property Address</dt>
-							<dd id="confirm-address" class="mt-0.5 text-[#e2e8f0]"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">Property Address</dt>
+							<dd id="confirm-address" class="mt-0.5 text-[var(--stl-ink)]"></dd>
 						</div>
 						<div class="sm:col-span-2" id="confirm-notes-wrap" hidden>
-							<dt class="text-xs font-medium text-[#94a3b8]">Notes</dt>
-							<dd id="confirm-notes" class="mt-0.5 whitespace-pre-wrap text-[#e2e8f0]"></dd>
+							<dt class="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--stl-ink-muted)]">Notes</dt>
+							<dd id="confirm-notes" class="mt-0.5 whitespace-pre-wrap text-[var(--stl-ink)]"></dd>
 						</div>
 					</dl>
 
@@ -441,14 +520,14 @@ const brokerageMailto =
 						<a
 							id="confirm-mailto"
 							href={brokerageMailto}
-							class="stl-btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold"
+							class="stl-btn-primary inline-flex items-center justify-center px-5 py-3 text-sm font-semibold no-underline"
 						>
 							Book a Brokerage Walkthrough
 						</a>
 						<button
 							id="reset-demo-form"
 							type="button"
-							class="stl-btn-secondary rounded-xl px-5 py-3 text-sm font-semibold cursor-pointer"
+							class="stl-btn-secondary px-5 py-3 text-sm font-semibold cursor-pointer"
 						>
 							Run another demo
 						</button>
@@ -457,38 +536,35 @@ const brokerageMailto =
 			</div>
 		</section>
 
-		<!-- Dedicated Brokerage Commercial CTA Banner -->
+		<!-- Solid Architectural Ink Brokerage Rollouts Band -->
 		<section
 			id="brokerage-cta"
 			aria-labelledby="brokerage-cta-heading"
-			class="relative overflow-hidden rounded-3xl border border-[rgba(45,212,191,0.34)] bg-gradient-to-br from-[#0e2636] via-[#0c1d2c] to-[#0a1829] p-8 sm:p-12 shadow-[0_24px_60px_rgba(2,8,16,0.55)]"
+			class="stl-brokerage-band p-8 sm:p-12"
 		>
-			<div class="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+			<div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
 				<div class="max-w-2xl space-y-3">
-					<p class="text-xs font-semibold uppercase tracking-[0.08em] text-[#5eead4]">
+					<p class="stl-dark-kicker text-xs font-bold uppercase tracking-[0.11em]">
 						Brokerage Rollouts
 					</p>
-					<h2 id="brokerage-cta-heading" class="font-display text-2xl sm:text-3xl font-bold text-[#f8fafc]">
-						Ready to deploy Speed-to-Lead AI for your team?
+					<h2 id="brokerage-cta-heading" class="font-display text-3xl sm:text-4xl font-semibold leading-tight">
+						Put Speed-to-Lead AI on your brokerage line.
 					</h2>
-					<p class="text-base leading-relaxed text-[#cbd5e1]">
-						We wire your dedicated local number, brokerage greeting, qualification prompts, and live Cal.com routing with full TCPA compliance built in from day one.
+					<p class="text-base leading-relaxed">
+						We wire your dedicated local number, greeting, qualification prompts, and live Cal.com routing, with quiet-hours compliance and opt-in logging active from day one.
 					</p>
 				</div>
 
 				<div class="flex flex-col sm:items-end gap-3 shrink-0">
 					<a
 						href={brokerageMailto}
-						class="stl-btn-primary inline-flex items-center justify-center rounded-xl px-8 py-4 text-base font-bold whitespace-nowrap"
+						class="stl-btn-primary inline-flex items-center justify-center px-7 py-3.5 text-base font-semibold whitespace-nowrap no-underline"
 					>
 						Book a Brokerage Walkthrough
 					</a>
-					<p class="text-xs text-[#94a3b8]">
+					<p class="text-xs">
 						Or email{' '}
-						<a
-							href="mailto:contact@trusslabs.org"
-							class="font-medium text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-4"
-						>
+						<a href="mailto:contact@trusslabs.org" class="stl-dark-link">
 							contact@trusslabs.org
 						</a>
 					</p>
@@ -496,27 +572,27 @@ const brokerageMailto =
 			</div>
 		</section>
 
-		<!-- SMS Program Summary -->
+		<!-- Ruled SMS Program Summary -->
 		<section
 			aria-labelledby="program-summary-heading"
-			class="rounded-2xl border border-[rgba(148,163,184,0.14)] bg-[#09141f]/75 p-6 sm:p-8 space-y-3 text-xs leading-relaxed text-[#94a3b8]"
+			class="stl-colophon pt-6 space-y-3 text-xs leading-relaxed text-[var(--stl-ink-muted)]"
 		>
-			<h2 id="program-summary-heading" class="font-display text-sm font-bold text-[#f8fafc]">
+			<h2 id="program-summary-heading" class="font-display text-base font-semibold text-[var(--stl-ink)]">
 				SMS Program Summary
 			</h2>
-			<p>
-				Program: <strong class="font-semibold text-[#cbd5e1]">Truss Labs Inc.</strong> conversational SMS follow-up, live product demos, and appointment scheduling. Message frequency varies. Message and data rates may apply. Reply <strong class="font-semibold text-[#cbd5e1]">STOP</strong> to opt out, <strong class="font-semibold text-[#cbd5e1]">HELP</strong> for help, or contact{' '}
-				<a href="mailto:contact@trusslabs.org" class="text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-2">
+			<p class="stl-measure">
+				Program: <strong class="font-semibold text-[var(--stl-ink)]">Truss Labs Inc.</strong> conversational SMS follow-up, live product demos, and appointment scheduling. Message frequency varies. Message and data rates may apply. Reply <strong class="font-semibold text-[var(--stl-ink)]">STOP</strong> to opt out, <strong class="font-semibold text-[var(--stl-ink)]">HELP</strong> for help, or contact{' '}
+				<a href="mailto:contact@trusslabs.org" class="stl-link">
 					contact@trusslabs.org
 				</a>. Wireless carriers are not liable for delayed or undelivered messages.
 			</p>
-			<p>
+			<p class="stl-measure">
 				No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Read full details in our{' '}
-				<a href="/privacy" class="text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-2">
+				<a href="/privacy" class="stl-link">
 					Privacy Policy
 				</a>{' '}
 				and{' '}
-				<a href="/terms" class="text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-2">
+				<a href="/terms" class="stl-link">
 					Terms of Service
 				</a>.
 			</p>
