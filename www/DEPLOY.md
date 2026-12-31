@@ -2,9 +2,33 @@
 
 How to ship a change to **trusslabs.org**.
 
-## Setup
+Deploys go to the Cloudflare Pages project named `truss-labs` (`Ilteris@trusslabs.org`'s Account, ID `cc69571ee644368f643c793858087255`) via **GitHub Actions + Direct Upload**. The Astro build output in `dist/` remains purely static, and Wrangler automatically detects and bundles Cloudflare Pages Functions in `www/functions/` (including `www/functions/api/sms-demo.js`, which serves `POST /api/sms-demo`).
 
-Deploys go to a Cloudflare Pages project named `truss-labs` via **direct upload** (no Git integration). The only thing you need locally is wrangler, which is already a transitive dep via `npx`.
+Production domain: <https://trusslabs.org>
+
+## Automatic deploy (GitHub Actions — primary)
+
+Workflow: `.github/workflows/deploy-pages.yml` (`Deploy trusslabs.org to Cloudflare Pages`).
+
+- **Push to `main`** touching `www/**` or `.github/workflows/deploy-pages.yml` → installs dependencies (`npm ci`), builds Astro (`npm run build`), runs the `www/tests/` suite, verifies `CLOUDFLARE_API_TOKEN` is set, and deploys `www/dist` + `www/functions/` to production (`--branch=main`).
+- **Pull requests to `main`** touching `www/**` or `.github/workflows/deploy-pages.yml` → runs install, build, and tests only (never deploys).
+- **Manual deploy (`workflow_dispatch`)** → in GitHub, open **Actions → Deploy trusslabs.org to Cloudflare Pages → Run workflow** to trigger a build, test run, and production deploy on demand (useful right after configuring the secret).
+
+### One-time secret setup
+
+1. In the **Cloudflare Dashboard** (`Ilteris@trusslabs.org`'s Account, ID `cc69571ee644368f643c793858087255`), go to **My Profile → API Tokens → Create Token → Custom Token**.
+   - Grant **Account → Cloudflare Pages → Edit** scoped to `Ilteris@trusslabs.org`'s Account.
+   - Copy the generated token.
+2. In **GitHub** (`trusslabs-org/truss-labs`), go to **Settings → Secrets and variables → Actions → New repository secret**.
+   - Name: `CLOUDFLARE_API_TOKEN`
+   - Value: the Cloudflare API token from step 1.
+   - Optionally add a repository variable `CLOUDFLARE_ACCOUNT_ID` (defaults to `cc69571ee644368f643c793858087255` if unset).
+
+If a deploy runs before the secret is configured, the workflow fails fast with an error naming `CLOUDFLARE_API_TOKEN` and the required permission.
+
+## Manual deploy fallback (local Wrangler)
+
+If you need to deploy directly from a local machine instead of GitHub Actions, wrangler is available via `npx`.
 
 One-time: make sure wrangler has a valid session.
 
@@ -14,8 +38,6 @@ npx wrangler whoami
 
 Should print `Ilteris@trusslabs.org's Account` (id `cc69571ee644368f643c793858087255`). If not, run `npx wrangler login` and follow the browser prompt.
 
-## Deploy
-
 From this directory (`~/Code/truss-labs/www/`):
 
 ```
@@ -23,11 +45,7 @@ npm run build
 npx wrangler pages deploy dist --project-name truss-labs
 ```
 
-That's it. Wrangler prints the preview URL (something like `https://<hash>.truss-labs.pages.dev`) and then the production alias if you're deploying to the production branch.
-
-Wrangler automatically detects and bundles Cloudflare Pages Functions in `www/functions/` (including `www/functions/api/sms-demo.js`, which serves `POST /api/sms-demo`). The Astro build output in `dist/` remains purely static.
-
-Production domain: <https://trusslabs.org>
+Wrangler prints the preview URL (something like `https://<hash>.truss-labs.pages.dev`) and then the production alias if you're deploying to the production branch.
 
 ## Environment variables & secrets (`/api/sms-demo`)
 
@@ -89,11 +107,11 @@ There is no CLI rollback.
 - **Wrangler caches the account ID per-project** in `node_modules/.cache/wrangler/wrangler-account.json`. If a deploy fails with `Authentication error [code: 10000]` pointing at the wrong account, `rm -rf node_modules/.cache/wrangler` and retry.
 - **The `dist/` directory is the entire site.** Anything not in `dist/` after `npm run build` will not be on the live site. If you drop a file in `public/`, Astro copies it to `dist/` on build.
 
-## Why not Git-connected?
+## Why GitHub Actions + Direct Upload instead of native Git integration?
 
-Cloudflare Pages also supports GitHub integration (push to `main` → auto-build → auto-deploy). This isn't wired up because:
+The repo already has its GitHub remote at `https://github.com/trusslabs-org/truss-labs.git`, and the `truss-labs` Cloudflare Pages project was created as a Direct Upload project. Using GitHub Actions (`cloudflare/wrangler-action@v3`) to deploy via Direct Upload instead of recreating the project for Cloudflare's native Git integration:
 
-- The repo at `~/Code/truss-labs/` currently has no remote.
-- For a solo founder and a small static site, direct upload is simpler — no CI secrets, no build minutes, no webhook debugging.
-
-Task `401` in the Sovereign Registry tracks switching to Git integration if/when it becomes worth the setup cost.
+- **Preserves the existing project with zero downtime** — keeps `trusslabs.org`, its DNS configuration, and all three `SPEED_TO_LEAD_*` server-side environment variables/secrets intact.
+- **Gates production deploys on build and tests** — every push to `main` runs `npm run build` and `www/tests/` before publishing, and PRs run build and tests without deploying.
+- **Avoids local OAuth refresh-token failures** — CI uses a scoped `CLOUDFLARE_API_TOKEN` repository secret instead of single-use rotating local Wrangler OAuth tokens.
+- **Bundles Functions identically** — `wrangler pages deploy dist` bundles `www/functions/api/sms-demo.js` the same way local deploys do.

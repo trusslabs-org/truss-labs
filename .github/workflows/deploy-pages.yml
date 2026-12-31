@@ -1,0 +1,68 @@
+name: Deploy trusslabs.org to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'www/**'
+      - '.github/workflows/deploy-pages.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'www/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: www/package-lock.json
+
+      - name: Install dependencies
+        working-directory: www
+        run: npm ci
+
+      - name: Build Astro site
+        working-directory: www
+        run: npm run build
+
+      - name: Run website tests
+        working-directory: www
+        run: |
+          node --test tests/a2p-pages.test.mjs tests/sms-demo-api.test.mjs tests/governance-page.test.mjs tests/deploy-workflow.test.mjs
+
+      - name: Verify Cloudflare API token is configured
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN. Add it in GitHub under Settings -> Secrets and variables -> Actions using a Cloudflare Custom API Token with Account -> Cloudflare Pages -> Edit permission scoped to Ilteris@trusslabs.org's Account (cc69571ee644368f643c793858087255)."
+            exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'cc69571ee644368f643c793858087255' }}
+          workingDirectory: www
+          command: pages deploy dist --project-name=truss-labs --branch=main --commit-hash=${{ github.sha }} --commit-dirty=false
