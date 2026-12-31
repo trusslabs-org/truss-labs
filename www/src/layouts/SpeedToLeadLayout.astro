@@ -1,0 +1,120 @@
+---
+import '../styles/speed-to-lead.css';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const {
+	title,
+	description = 'Instant AI SMS follow-up for real estate teams and brokerages. Try the live interactive demo from Truss Labs Inc.',
+} = Astro.props;
+
+const headerMailto =
+	'mailto:contact@trusslabs.org?subject=' +
+	encodeURIComponent('Brokerage Demo Inquiry: Truss Labs Speed-to-Lead AI') +
+	'&body=' +
+	encodeURIComponent(
+		'Hi Truss Labs,\n\nI would like to book a walkthrough of Speed-to-Lead AI for my real estate team or brokerage.\n'
+	);
+---
+
+<!doctype html>
+<html lang="en" data-layout="speed-to-lead">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title} | Truss Labs</title>
+		<meta name="description" content={description} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body class="font-sans antialiased text-[#cbd5e1] selection:bg-[#2dd4bf] selection:text-[#04131c]">
+		<header class="sticky top-0 z-30 border-b border-[rgba(148,163,184,0.14)] bg-[#060e16]/85 backdrop-blur-md">
+			<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+				<a href="/speed-to-lead" class="flex items-center gap-3 shrink-0 group">
+					<span
+						class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#34d399] to-[#14b8a6] text-[#04131c] shadow-[0_6px_20px_rgba(20,184,166,0.35)]"
+						aria-hidden="true"
+					>
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M13.2 2L4.5 13.5h6.1L9.8 22l9.7-11.8h-6.3L13.2 2z" />
+						</svg>
+					</span>
+					<span class="flex flex-col leading-tight">
+						<span class="font-display text-base font-bold tracking-tight text-[#f8fafc] group-hover:text-[#5eead4] transition-colors">
+							Speed-to-Lead AI
+						</span>
+						<span class="text-xs font-medium text-[#94a3b8]">
+							by Truss Labs
+						</span>
+					</span>
+				</a>
+
+				<nav aria-label="Primary" class="flex items-center gap-3 sm:gap-6">
+					<a
+						href="#walkthrough"
+						class="hidden sm:inline-block text-sm font-medium text-[#cbd5e1] hover:text-[#f8fafc] transition-colors"
+					>
+						Walkthrough
+					</a>
+					<a
+						href="#try-demo"
+						class="hidden md:inline-block text-sm font-medium text-[#cbd5e1] hover:text-[#f8fafc] transition-colors"
+					>
+						Live SMS Demo
+					</a>
+					<a
+						href={headerMailto}
+						class="stl-btn-primary inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap"
+					>
+						Book for Your Brokerage
+					</a>
+				</nav>
+			</div>
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<footer class="mt-20 border-t border-[rgba(148,163,184,0.14)] bg-[#050b12]/70">
+			<div class="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 text-sm text-[#94a3b8] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+				<div class="space-y-1">
+					<p class="font-medium text-[#cbd5e1]">Truss Labs Inc. (Brooklyn, NY)</p>
+					<p>
+						Questions or brokerage inquiries:{' '}
+						<a
+							href="mailto:contact@trusslabs.org"
+							class="font-medium text-[#5eead4] hover:text-[#99f6e4] underline underline-offset-4 decoration-[rgba(94,234,212,0.4)]"
+						>
+							contact@trusslabs.org
+						</a>
+					</p>
+				</div>
+				<nav aria-label="Legal" class="flex flex-wrap items-center gap-6">
+					<a
+						href="/privacy"
+						class="font-medium text-[#cbd5e1] hover:text-[#f8fafc] transition-colors"
+					>
+						Privacy Policy
+					</a>
+					<a
+						href="/terms"
+						class="font-medium text-[#cbd5e1] hover:text-[#f8fafc] transition-colors"
+					>
+						Terms of Service
+					</a>
+					<span class="text-[#64748b]">&copy; {new Date().getFullYear()} Truss Labs Inc.</span>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>

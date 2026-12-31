@@ -46,7 +46,7 @@ jobs:
       - name: Run website tests
         working-directory: www
         run: |
-          node --test tests/a2p-pages.test.mjs tests/sms-demo-api.test.mjs tests/governance-page.test.mjs tests/deploy-workflow.test.mjs
+          node --test tests/a2p-pages.test.mjs tests/sms-demo-video.test.mjs tests/sms-demo-api.test.mjs tests/governance-page.test.mjs tests/deploy-workflow.test.mjs tests/speed-to-lead-page.test.mjs
 
       - name: Verify Cloudflare API token is configured
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
